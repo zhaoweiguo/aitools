@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildTimeHistoryMetadata,
   formatDate,
   formatDateTime,
   getLunarLeapMonth,
@@ -77,4 +78,29 @@ test("validates lunar year, month and day ranges", () => {
   assert.equal(lunarToGregorian(1899, 1, 1).ok, false);
   assert.equal(lunarToGregorian(2024, 13, 1).ok, false);
   assert.equal(lunarToGregorian(2024, 1, 31).ok, false);
+});
+
+test("builds readable history metadata for time conversion state", () => {
+  assert.deepEqual(
+    buildTimeHistoryMetadata({
+      zone: "utc",
+      dateValue: "2024-02-10",
+      timeValue: "12:30:00",
+      timestampInput: "1707573000",
+      calendarMode: "solar-to-lunar",
+      solarDate: "2024-02-10",
+      lunarDate: { year: 2024, month: 1, day: 1, leap: false },
+    }),
+    {
+      title: "时间换算 · 2024-02-10",
+      summary: "2024-02-10 12:30:00 · UTC · 时间戳 1707573000",
+    },
+  );
+  assert.equal(
+    buildTimeHistoryMetadata({
+      calendarMode: "lunar-to-solar",
+      lunarDate: { year: 2023, month: 2, day: 1, leap: true },
+    }).title,
+    "农历 2023年2月1日（闰）",
+  );
 });

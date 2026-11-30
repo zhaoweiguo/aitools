@@ -6,6 +6,7 @@ import {
   findJsonFoldRanges,
   formatInvalidJsonStructure,
   formatJson,
+  buildJsonHistoryMetadata,
   jsonTypeLabel,
   stripBom,
   summarizeJson,
@@ -119,6 +120,25 @@ test("handles empty input, BOM, line counts, and primitive types", () => {
   assert.equal(jsonTypeLabel([]), "Array");
   assert.equal(jsonTypeLabel(null), "Null");
   assert.equal(jsonTypeLabel(2), "Number");
+});
+
+test("builds readable history metadata for JSON records", () => {
+  const source = '{"project":"aitool","enabled":true}';
+  const result = formatJson(source);
+  assert.deepEqual(
+    buildJsonHistoryMetadata({ source, fileName: "", indentMode: "2" }, result),
+    {
+      title: "project · JSON",
+      summary: "1 行 · 2 空格缩进 · 有效 JSON",
+    },
+  );
+  assert.equal(
+    buildJsonHistoryMetadata(
+      { source: "}{", fileName: "broken.json", indentMode: "minify" },
+      formatJson("}{"),
+    ).title,
+    "broken.json",
+  );
 });
 
 test("extracts position from browser-style parse messages", () => {

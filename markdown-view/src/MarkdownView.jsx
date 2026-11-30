@@ -19,7 +19,10 @@ import {
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useToolHistory } from "../../shared/history/use-tool-history.js";
+import HistoryDrawer, { HistoryButton } from "../../shared/history/HistoryDrawer.jsx";
 import {
+  buildMarkdownHistoryMetadata,
   extractFrontMatter,
   extractMarkdownHeadings,
   markdownStats,
@@ -198,6 +201,31 @@ export default function MarkdownView() {
   const dragDepth = useRef(0);
   const frontMatter = useMemo(() => extractFrontMatter(source), [source]);
   const deferredSource = useDeferredValue(frontMatter.content);
+  const historySnapshot = useMemo(
+    () => ({ source, fileName, viewMode }),
+    [source, fileName, viewMode],
+  );
+  const history = useToolHistory({
+    toolId: "markdown-view",
+    snapshot: historySnapshot,
+    hasContent: Boolean(source.trim()),
+    buildMetadata: () =>
+      buildMarkdownHistoryMetadata(historySnapshot, frontMatter),
+    onRestore: (payload = {}) => {
+      setSource(payload.source || "");
+      setFileName(payload.fileName || "");
+      setViewMode(["split", "editor", "preview"].includes(payload.viewMode)
+        ? payload.viewMode
+        : "split");
+      setNotice("");
+    },
+    onNew: () => {
+      setSource("");
+      setFileName("");
+      setViewMode("split");
+      setNotice("");
+    },
+  });
 
   useEffect(() => {
     if (!copied) return undefined;
@@ -287,9 +315,7 @@ export default function MarkdownView() {
   }
 
   function clearAll() {
-    setSource("");
-    setFileName("");
-    setNotice("");
+    history.startNew();
   }
 
   function loadSample() {
@@ -335,6 +361,11 @@ export default function MarkdownView() {
         </div>
         <div className="markdown-header-actions">
           <span className="markdown-local-badge"><LockKeyhole size={13} />本地处理</span>
+          <HistoryButton
+            count={history.records.length}
+            saveState={history.saveState}
+            onClick={() => history.setOpen(true)}
+          />
           <button type="button" className="markdown-primary-button" onClick={() => inputRef.current?.click()}>
             <Upload size={15} />
             打开 Markdown
@@ -467,6 +498,22 @@ export default function MarkdownView() {
       </main>
 
       {dragActive && <DropOverlay />}
+
+      <HistoryDrawer
+        open={history.open}
+        onClose={() => history.setOpen(false)}
+        toolName="Markdown View"
+        records={history.records}
+        currentId={history.currentId}
+        saveState={history.saveState}
+        error={history.error}
+        setError={history.setError}
+        notice={history.notice}
+        onNew={history.startNew}
+        onRestore={history.restoreRecord}
+        onDelete={history.removeRecord}
+        onClear={history.clearHistory}
+      />
 
       {notice && (
         <div className="markdown-toast" role="status">

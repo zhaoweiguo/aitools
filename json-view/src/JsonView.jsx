@@ -16,7 +16,15 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { countLines, findJsonFoldRanges, formatJson, jsonTypeLabel } from "./json-utils.js";
+import { useToolHistory } from "../../shared/history/use-tool-history.js";
+import HistoryDrawer, { HistoryButton } from "../../shared/history/HistoryDrawer.jsx";
+import {
+  buildJsonHistoryMetadata,
+  countLines,
+  findJsonFoldRanges,
+  formatJson,
+  jsonTypeLabel,
+} from "./json-utils.js";
 
 const INDENT_OPTIONS = [
   { value: "2", label: "2 空格" },
@@ -201,6 +209,31 @@ export default function JsonView() {
         : new Map(),
     [result.formatted],
   );
+  const historySnapshot = useMemo(
+    () => ({ source, fileName, indentMode }),
+    [source, fileName, indentMode],
+  );
+  const history = useToolHistory({
+    toolId: "json-view",
+    snapshot: historySnapshot,
+    hasContent: Boolean(source.trim()),
+    saveSignal: result,
+    buildMetadata: () => buildJsonHistoryMetadata(historySnapshot, result),
+    onRestore: (payload = {}) => {
+      setSource(payload.source || "");
+      setFileName(payload.fileName || "");
+      setIndentMode(payload.indentMode || "2");
+      setCollapsedLines(new Set());
+      setNotice("");
+    },
+    onNew: () => {
+      setSource("");
+      setFileName("");
+      setIndentMode("2");
+      setCollapsedLines(new Set());
+      setNotice("");
+    },
+  });
 
   useEffect(() => {
     if (!source.trim()) {
@@ -319,10 +352,7 @@ export default function JsonView() {
   }
 
   function clearAll() {
-    setSource("");
-    setFileName("");
-    setResult(formatJson(""));
-    setNotice("");
+    history.startNew();
   }
 
   function applyRepairResult() {
@@ -391,6 +421,11 @@ export default function JsonView() {
         </div>
         <div className="json-header-actions">
           <span className="local-badge"><LockKeyhole size={13} />本地处理</span>
+          <HistoryButton
+            count={history.records.length}
+            saveState={history.saveState}
+            onClick={() => history.setOpen(true)}
+          />
           <button type="button" className="json-primary-button" onClick={chooseFile}>
             <Upload size={15} />
             打开 JSON
@@ -554,6 +589,22 @@ export default function JsonView() {
       </main>
 
       {dragActive && <DropOverlay />}
+
+      <HistoryDrawer
+        open={history.open}
+        onClose={() => history.setOpen(false)}
+        toolName="JSON View"
+        records={history.records}
+        currentId={history.currentId}
+        saveState={history.saveState}
+        error={history.error}
+        setError={history.setError}
+        notice={history.notice}
+        onNew={history.startNew}
+        onRestore={history.restoreRecord}
+        onDelete={history.removeRecord}
+        onClear={history.clearHistory}
+      />
 
       {notice && (
         <div className="json-toast" role="status">

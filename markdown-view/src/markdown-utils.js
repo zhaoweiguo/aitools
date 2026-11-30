@@ -107,6 +107,42 @@ export function extractFrontMatter(markdown) {
   }
 }
 
+export function buildMarkdownHistoryMetadata(
+  { source, fileName, viewMode = "split" },
+  frontMatter = extractFrontMatter(source),
+) {
+  const dataTitle =
+    frontMatter.valid &&
+    frontMatter.data &&
+    typeof frontMatter.data === "object" &&
+    !Array.isArray(frontMatter.data)
+      ? frontMatter.data.title
+      : null;
+  const heading = extractMarkdownHeadings(frontMatter.content)[0]?.text;
+  const firstLine = frontMatter.content
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^#{1,6}\s+/, "").trim())
+    .find(Boolean);
+  const title =
+    (typeof dataTitle === "string" && dataTitle.trim()) ||
+    heading ||
+    fileName ||
+    firstLine?.slice(0, 56) ||
+    "未命名 Markdown";
+  const stats = markdownStats(frontMatter.content);
+  const modeLabel = { split: "分屏", editor: "编辑", preview: "预览" }[viewMode] || "分屏";
+  const frontMatterLabel = frontMatter.present
+    ? frontMatter.valid
+      ? ` · ${frontMatter.fieldCount} 个元数据字段`
+      : " · YAML 有误"
+    : "";
+
+  return {
+    title,
+    summary: `${stats.lines} 行 · ${stats.words} 词 · ${modeLabel}${frontMatterLabel}`,
+  };
+}
+
 export const SAMPLE_MARKDOWN = `---
 title: Markdown Preview
 description: A local-first Markdown editor with live GFM rendering.

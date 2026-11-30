@@ -280,6 +280,28 @@ export function jsonTypeLabel(value) {
   return value.constructor?.name || typeof value;
 }
 
+export function buildJsonHistoryMetadata({ source, fileName, indentMode }, result = null) {
+  const compact = String(source || "").replace(/\s+/g, " ").trim();
+  let title = fileName || compact.slice(0, 56) || "未命名 JSON";
+  if (!fileName && result?.parsed && typeof result.parsed === "object" && !Array.isArray(result.parsed)) {
+    const firstKey = Object.keys(result.parsed)[0];
+    if (firstKey) title = `${firstKey} · JSON`;
+  }
+  const formatLabel =
+    indentMode === "minify" ? "压缩" : `${indentMode || 2} 空格缩进`;
+  const status = result?.previewOnly
+    ? "结构预览"
+    : result?.repaired
+      ? "已自动修复"
+      : result?.valid
+        ? "有效 JSON"
+        : "有语法问题";
+  return {
+    title,
+    summary: `${countLines(source)} 行 · ${formatLabel} · ${status}`,
+  };
+}
+
 export function countLines(value) {
   if (!value) return 0;
   return String(value).split(/\r?\n/).length;

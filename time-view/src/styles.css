@@ -897,6 +897,17 @@ select:focus-visible {
   }
 }
 
+@media (max-width: 420px) {
+  .time-back-link {
+    display: none;
+  }
+
+  .time-header-actions {
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

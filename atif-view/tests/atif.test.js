@@ -3,11 +3,14 @@ import assert from "node:assert/strict";
 import demo from "../src/lib/demo.js";
 import {
   argumentValue,
+  buildAtifHistoryMetadata,
   contentToText,
   filterSteps,
   formatCost,
   formatDuration,
   getBundleStats,
+  getTrajectoryById,
+  getTrajectoryByPath,
   parseAtifText,
 } from "../src/lib/atif.js";
 
@@ -84,6 +87,41 @@ test("counts primary and nested subagent steps for navigation badges", () => {
     toolCalls: 11,
     subagents: 1,
   });
+  assert.equal(
+    getTrajectoryById(bundle, "traj_demo_reviewer")?.id,
+    "traj_demo_reviewer",
+  );
+});
+
+test("builds history metadata for imported ATIF bundles", () => {
+  const bundle = parseAtifText(JSON.stringify(demo), "trace.jsonl");
+  assert.deepEqual(
+    buildAtifHistoryMetadata(
+      { fileName: "trace.jsonl", view: "tools" },
+      bundle,
+    ),
+    {
+      title: "修复支付回调的并发幂等与签名校验",
+      summary: "trace.jsonl · 10 步 · 11 次工具调用 · 1 个子代理 · 工具调用",
+    },
+  );
+});
+
+test("keeps generated trajectory IDs and paths unique across nesting", () => {
+  const bundle = parseAtifText(
+    JSON.stringify({
+      schema_version: "ATIF-v1.8",
+      steps: [],
+      subagent_trajectories: [{ steps: [] }],
+    }),
+  );
+  const subagent = bundle.primary.subagents[0];
+  assert.notEqual(subagent.id, bundle.primary.id);
+  assert.equal(subagent.path, "trajectory-1-subagent-1");
+  assert.equal(
+    getTrajectoryByPath(bundle, "trajectory-1-subagent-1")?.id,
+    subagent.id,
+  );
 });
 
 test("rejects invalid JSON and non-ATIF objects with actionable messages", () => {

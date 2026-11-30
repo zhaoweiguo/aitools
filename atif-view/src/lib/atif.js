@@ -243,7 +243,7 @@ function normalizeAgent(agent) {
   };
 }
 
-function normalizeTrajectory(doc, fallbackIndex = 0, path = "") {
+function normalizeTrajectory(doc, fallbackIndex = 0, path = "trajectory-1") {
   if (!doc || typeof doc !== "object" || !Array.isArray(doc.steps)) {
     throw new Error("文件不是有效的 ATIF 轨迹：缺少 steps 数组。");
   }
@@ -256,7 +256,7 @@ function normalizeTrajectory(doc, fallbackIndex = 0, path = "") {
   const agent = normalizeAgent(doc.agent);
   const subagents = Array.isArray(doc.subagent_trajectories)
     ? doc.subagent_trajectories.map((sub, index) =>
-        normalizeTrajectory(sub, index, `${path}subagent-${index}`),
+        normalizeTrajectory(sub, index, `${path}-subagent-${index + 1}`),
       )
     : [];
   const timestamps = steps
@@ -270,7 +270,7 @@ function normalizeTrajectory(doc, fallbackIndex = 0, path = "") {
       ? lastTimestamp - firstTimestamp
       : 0;
   const id =
-    String(doc.trajectory_id || doc.session_id || extra.session_id || `trajectory-${fallbackIndex + 1}`);
+    String(doc.trajectory_id || doc.session_id || extra.session_id || path);
   return {
     id,
     path,
@@ -314,14 +314,20 @@ function collectTrajectories(doc) {
       (item) => item && typeof item === "object" && Array.isArray(item.steps),
     );
     if (direct.length === doc.length && direct.length > 0) {
-      return direct.map((item, index) => normalizeTrajectory(item, index));
+      return direct.map((item, index) =>
+        normalizeTrajectory(item, index, `trajectory-${index + 1}`),
+      );
     }
     return doc
       .filter((item) => item && typeof item === "object")
-      .map((item, index) => normalizeTrajectory(item, index));
+      .map((item, index) =>
+        normalizeTrajectory(item, index, `trajectory-${index + 1}`),
+      );
   }
   if (doc?.trajectories && Array.isArray(doc.trajectories)) {
-    return doc.trajectories.map((item, index) => normalizeTrajectory(item, index));
+    return doc.trajectories.map((item, index) =>
+      normalizeTrajectory(item, index, `trajectory-${index + 1}`),
+    );
   }
   return [normalizeTrajectory(doc)];
 }
@@ -378,11 +384,60 @@ export function parseAtifText(text, fileName = "trajectory.json") {
 }
 
 export function getTrajectoryById(bundle, id) {
-  if (!bundle) return null;
-  return (
-    bundle.trajectories.find((item) => item.id === id || item.trajectoryId === id) ||
-    null
+  return findTrajectory(bundle, (trajectory) =>
+    trajectory.id === id || trajectory.trajectoryId === id,
   );
+}
+
+export function getTrajectoryByPath(bundle, path) {
+  if (!path) return null;
+  return findTrajectory(bundle, (trajectory) => trajectory.path === path);
+}
+
+function findTrajectory(bundle, predicate) {
+  if (!bundle) return null;
+  const visit = (trajectory) => {
+    if (!trajectory) return null;
+    if (predicate(trajectory)) return trajectory;
+    for (const subagent of trajectory.subagents || []) {
+      const found = visit(subagent);
+      if (found) return found;
+    }
+    return null;
+  };
+  for (const trajectory of bundle.trajectories || []) {
+    const found = visit(trajectory);
+    if (found) return found;
+  }
+  return null;
+}
+
+export function buildAtifHistoryMetadata({ fileName = "", view = "timeline" } = {}, bundle) {
+  const trajectory = bundle?.primary;
+  const title =
+    trajectory?.title && trajectory.title !== "Untitled trajectory"
+      ? trajectory.title
+      : fileName || trajectory?.id || "未命名轨迹";
+  const stats = getBundleStats(bundle);
+  const viewLabel =
+    {
+      timeline: "时间线",
+      tools: "工具调用",
+      metrics: "运行指标",
+      subagents: "子代理",
+    }[view] || "时间线";
+  return {
+    title,
+    summary: [
+      fileName,
+      `${trajectory?.metrics.totalSteps || 0} 步`,
+      `${stats.toolCalls} 次工具调用`,
+      `${stats.subagents} 个子代理`,
+      viewLabel,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  };
 }
 
 export function getStepCategory(step) {

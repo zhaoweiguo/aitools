@@ -969,6 +969,22 @@ textarea:focus-visible {
   }
 }
 
+@media (max-width: 420px) {
+  .back-link {
+    display: none;
+  }
+
+  .json-header-actions {
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .json-primary-button {
+    padding: 0 9px;
+    white-space: nowrap;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

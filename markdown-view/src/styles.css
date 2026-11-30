@@ -1187,6 +1187,22 @@ textarea:focus-visible {
   }
 }
 
+@media (max-width: 420px) {
+  .markdown-back-link {
+    display: none;
+  }
+
+  .markdown-header-actions {
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .markdown-primary-button {
+    padding: 0 9px;
+    white-space: nowrap;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ChartNoAxesCombined,
@@ -13,8 +13,15 @@ import {
   Wrench,
   X,
 } from "lucide-react";
+import { useToolHistory } from "../../shared/history/use-tool-history.js";
+import HistoryDrawer, { HistoryButton } from "../../shared/history/HistoryDrawer.jsx";
 import demo from "./lib/demo.js";
-import { parseAtifText } from "./lib/atif.js";
+import {
+  buildAtifHistoryMetadata,
+  getTrajectoryById,
+  getTrajectoryByPath,
+  parseAtifText,
+} from "./lib/atif.js";
 import Sidebar from "./components/Sidebar.jsx";
 import TimelineView from "./components/TimelineView.jsx";
 import ToolsView from "./components/ToolsView.jsx";
@@ -52,6 +59,7 @@ function makeBundleFromDemo() {
 export default function App() {
   const [bundle, setBundle] = useState(makeBundleFromDemo);
   const [trajectory, setTrajectory] = useState(() => makeBundleFromDemo().primary);
+  const [rawSource, setRawSource] = useState(() => JSON.stringify(demo));
   const [view, setView] = useState("timeline");
   const [query, setQuery] = useState("");
   const [selectedStepId, setSelectedStepId] = useState(1);
@@ -63,6 +71,67 @@ export default function App() {
   const [importing, setImporting] = useState(false);
   const fileInputRef = useRef(null);
   const dragDepth = useRef(0);
+  const historySnapshot = useMemo(
+    () => ({
+      source: rawSource,
+      fileName: bundle.fileName,
+      importedAt: bundle.importedAt,
+      view,
+      selectedStepId,
+      trajectoryId: trajectory.id,
+      trajectoryPath: trajectory.path,
+    }),
+    [
+      rawSource,
+      bundle.fileName,
+      bundle.importedAt,
+      view,
+      selectedStepId,
+      trajectory.id,
+      trajectory.path,
+    ],
+  );
+  const history = useToolHistory({
+    toolId: "atif-view",
+    snapshot: historySnapshot,
+    hasContent: !isDemo && Boolean(rawSource),
+    buildMetadata: () => buildAtifHistoryMetadata(historySnapshot, bundle),
+    onRestore: (payload = {}) => {
+      try {
+        const nextBundle = parseAtifText(payload.source, payload.fileName || "trajectory.json");
+        const nextTrajectory =
+          getTrajectoryByPath(nextBundle, payload.trajectoryPath) ||
+          getTrajectoryById(nextBundle, payload.trajectoryId) ||
+          nextBundle.primary;
+        const firstStep =
+          nextTrajectory.steps.find((step) => step.source !== "user")?.id ||
+          nextTrajectory.steps[0]?.id ||
+          1;
+        const restoredStepId = Number(payload.selectedStepId);
+        setBundle(nextBundle);
+        setRawSource(payload.source);
+        setTrajectory(nextTrajectory);
+        setSelectedStepId(
+          nextTrajectory.steps.some((step) => step.id === restoredStepId)
+            ? restoredStepId
+            : firstStep,
+        );
+        setView(
+          Object.hasOwn(VIEW_DETAILS, payload.view) ? payload.view : "timeline",
+        );
+        setQuery("");
+        setIsDemo(false);
+        setMobileSidebar(false);
+        setParseError("");
+      } catch (error) {
+        setParseError(error instanceof Error ? error.message : "无法恢复这个历史记录。");
+      }
+    },
+    onNew: (mode) => {
+      if (mode === "new") openFilePicker();
+      else showDemo();
+    },
+  });
 
   useEffect(() => {
     const handleDragEnter = (event) => {
@@ -118,6 +187,7 @@ export default function App() {
         nextBundle.primary.steps[0]?.id ||
         1;
       setBundle(nextBundle);
+      setRawSource(text);
       setTrajectory(nextBundle.primary);
       setSelectedStepId(firstStep);
       setView("timeline");
@@ -134,8 +204,13 @@ export default function App() {
   }
 
   function loadDemo() {
+    history.startNew("demo");
+  }
+
+  function showDemo() {
     const next = makeBundleFromDemo();
     setBundle(next);
+    setRawSource(JSON.stringify(demo));
     setTrajectory(next.primary);
     setSelectedStepId(2);
     setView("timeline");
@@ -246,6 +321,11 @@ export default function App() {
                 <kbd>/</kbd>
               )}
             </label>
+            <HistoryButton
+              count={history.records.length}
+              saveState={history.saveState}
+              onClick={() => history.setOpen(true)}
+            />
             <button
               type="button"
               className="primary-button upload-button"
@@ -259,7 +339,7 @@ export default function App() {
         </header>
 
         <div className="workspace-scroll">
-          {trajectory.id !== bundle.primary.id && (
+          {trajectory.path !== bundle.primary.path && (
             <button
               type="button"
               className="back-to-parent"
@@ -342,6 +422,22 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <HistoryDrawer
+        open={history.open}
+        onClose={() => history.setOpen(false)}
+        toolName="ATIF Lens"
+        records={history.records}
+        currentId={history.currentId}
+        saveState={history.saveState}
+        error={history.error}
+        setError={history.setError}
+        notice={history.notice}
+        onNew={() => history.startNew("new")}
+        onRestore={history.restoreRecord}
+        onDelete={history.removeRecord}
+        onClear={history.clearHistory}
+      />
     </div>
   );
 }

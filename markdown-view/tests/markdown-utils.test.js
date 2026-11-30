@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildMarkdownHistoryMetadata,
   extractFrontMatter,
   extractMarkdownHeadings,
   markdownStats,
@@ -94,4 +95,26 @@ test("leaves Markdown unchanged when front matter is absent", () => {
   const result = extractFrontMatter(markdown);
   assert.equal(result.present, false);
   assert.equal(result.content, markdown);
+});
+
+test("builds history metadata from front matter and document content", () => {
+  const metadata = buildMarkdownHistoryMetadata(
+    {
+      source: "---\ntitle: Release notes\ndraft: false\n---\n\n# Internal title\n\nBody.",
+      fileName: "notes.md",
+      viewMode: "preview",
+    },
+    extractFrontMatter("---\ntitle: Release notes\ndraft: false\n---\n\n# Internal title\n\nBody."),
+  );
+  assert.deepEqual(metadata, {
+    title: "Release notes",
+    summary: "3 行 · 3 词 · 预览 · 2 个元数据字段",
+  });
+
+  const headingMetadata = buildMarkdownHistoryMetadata({
+    source: "# Heading title\n\nHello world.",
+    fileName: "draft.md",
+    viewMode: "split",
+  });
+  assert.equal(headingMetadata.title, "Heading title");
 });

@@ -8,6 +8,27 @@ export const LUNAR_MAX_YEAR = 2100;
 const WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
 const LUNAR_MONTHS = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月"];
 
+export function buildTimeHistoryMetadata({
+  zone = "local",
+  dateValue = "",
+  timeValue = "",
+  timestampInput = "",
+  calendarMode = "solar-to-lunar",
+  solarDate = "",
+  lunarDate = {},
+} = {}) {
+  const lunarLabel = `${lunarDate.year || "—"}年${lunarDate.month || "—"}月${lunarDate.day || "—"}日${lunarDate.leap ? "（闰）" : ""}`;
+  const title =
+    calendarMode === "lunar-to-solar"
+      ? `农历 ${lunarLabel}`
+      : `时间换算 · ${dateValue || solarDate || "未设置"}`;
+  const dateTime = [dateValue, timeValue].filter(Boolean).join(" ") || "未设置日期";
+  return {
+    title,
+    summary: `${dateTime} · ${zone === "utc" ? "UTC" : "本地时间"} · 时间戳 ${timestampInput || "—"}`,
+  };
+}
+
 function pad(value, length = 2) {
   return String(value).padStart(length, "0");
 }

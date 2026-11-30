@@ -12,7 +12,10 @@ import {
   Timer,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useToolHistory } from "../../shared/history/use-tool-history.js";
+import HistoryDrawer, { HistoryButton } from "../../shared/history/HistoryDrawer.jsx";
 import {
+  buildTimeHistoryMetadata,
   dateInputValue,
   formatDate,
   formatDateTime,
@@ -73,6 +76,7 @@ export default function TimeView() {
   const [solarDate, setSolarDate] = useState(() => dateInputValue(new Date()));
   const [lunarDate, setLunarDate] = useState(initialLunar);
   const [copiedKey, setCopiedKey] = useState("");
+  const [hasUserInput, setHasUserInput] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -118,14 +122,80 @@ export default function TimeView() {
     [lunarDate],
   );
   const leapMonth = useMemo(() => getLunarLeapMonth(lunarDate.year), [lunarDate.year]);
+  const historySnapshot = useMemo(
+    () => ({
+      zone,
+      dateValue,
+      timeValue,
+      timestampInput,
+      timestampUnit,
+      calendarMode,
+      solarDate,
+      lunarDate,
+    }),
+    [
+      zone,
+      dateValue,
+      timeValue,
+      timestampInput,
+      timestampUnit,
+      calendarMode,
+      solarDate,
+      lunarDate,
+    ],
+  );
+  const history = useToolHistory({
+    toolId: "time-view",
+    snapshot: historySnapshot,
+    hasContent: hasUserInput,
+    buildMetadata: () => buildTimeHistoryMetadata(historySnapshot),
+    onRestore: (payload = {}) => {
+      setZone(payload.zone === "utc" ? "utc" : "local");
+      setDateValue(payload.dateValue ?? "");
+      setTimeValue(payload.timeValue ?? "");
+      setTimestampInput(String(payload.timestampInput ?? ""));
+      setTimestampUnit(["auto", "seconds", "milliseconds"].includes(payload.timestampUnit)
+        ? payload.timestampUnit
+        : "auto");
+      setCalendarMode(payload.calendarMode === "lunar-to-solar"
+        ? "lunar-to-solar"
+        : "solar-to-lunar");
+      setSolarDate(payload.solarDate ?? "");
+      setLunarDate({
+        year: Number(payload.lunarDate?.year) || new Date().getFullYear(),
+        month: Number(payload.lunarDate?.month) || 1,
+        day: Number(payload.lunarDate?.day) || 1,
+        leap: Boolean(payload.lunarDate?.leap),
+      });
+      setHasUserInput(false);
+    },
+    onNew: () => {
+      const current = new Date();
+      setZone("local");
+      setDateValue(dateInputValue(current));
+      setTimeValue(timeInputValue(current));
+      setTimestampInput(String(Math.floor(Date.now() / 1000)));
+      setTimestampUnit("auto");
+      setCalendarMode("solar-to-lunar");
+      setSolarDate(dateInputValue(current));
+      setLunarDate(initialLunar());
+      setHasUserInput(false);
+    },
+  });
+
+  function markUserInput() {
+    setHasUserInput(true);
+  }
 
   function useCurrentTimeForDate() {
     const current = new Date();
+    markUserInput();
     setDateValue(dateInputValue(current, zone));
     setTimeValue(timeInputValue(current, zone));
   }
 
   function useCurrentTimestamp() {
+    markUserInput();
     setTimestampInput(String(Math.floor(Date.now() / 1000)));
     setTimestampUnit("auto");
   }
@@ -133,6 +203,7 @@ export default function TimeView() {
   function syncLunarFromSolar() {
     const result = gregorianToLunar(solarDate);
     if (!result.ok) return;
+    markUserInput();
     setLunarDate({
       year: result.year,
       month: result.month,
@@ -160,6 +231,11 @@ export default function TimeView() {
         </div>
         <div className="time-header-actions">
           <span className="time-local-badge"><LockKeyhole size={13} />本地计算</span>
+          <HistoryButton
+            count={history.records.length}
+            saveState={history.saveState}
+            onClick={() => history.setOpen(true)}
+          />
           <span className="time-zone-chip">{localZone}</span>
         </div>
       </header>
@@ -245,10 +321,10 @@ export default function TimeView() {
             </div>
 
             <div className="timestamp-zone-switch" role="group" aria-label="日期时区">
-              <button type="button" className={zone === "local" ? "active" : ""} onClick={() => setZone("local")}>
+              <button type="button" className={zone === "local" ? "active" : ""} onClick={() => { markUserInput(); setZone("local"); }}>
                 本地 · {localZone}
               </button>
-              <button type="button" className={zone === "utc" ? "active" : ""} onClick={() => setZone("utc")}>
+              <button type="button" className={zone === "utc" ? "active" : ""} onClick={() => { markUserInput(); setZone("utc"); }}>
                 UTC
               </button>
             </div>
@@ -260,7 +336,10 @@ export default function TimeView() {
                   min="1900-01-01"
                   max="2100-12-31"
                   value={dateValue}
-                  onChange={(event) => setDateValue(event.target.value)}
+                  onChange={(event) => {
+                    markUserInput();
+                    setDateValue(event.target.value);
+                  }}
                 />
               </Field>
               <Field label="时分秒">
@@ -268,7 +347,10 @@ export default function TimeView() {
                   type="time"
                   step="1"
                   value={timeValue}
-                  onChange={(event) => setTimeValue(event.target.value)}
+                  onChange={(event) => {
+                    markUserInput();
+                    setTimeValue(event.target.value);
+                  }}
                 />
               </Field>
             </div>
@@ -321,7 +403,10 @@ export default function TimeView() {
                   type="button"
                   key={value}
                   className={timestampUnit === value ? "active" : ""}
-                  onClick={() => setTimestampUnit(value)}
+                  onClick={() => {
+                    markUserInput();
+                    setTimestampUnit(value);
+                  }}
                 >
                   {label}
                 </button>
@@ -333,7 +418,10 @@ export default function TimeView() {
                 className="time-large-input"
                 inputMode="decimal"
                 value={timestampInput}
-                onChange={(event) => setTimestampInput(event.target.value)}
+                onChange={(event) => {
+                  markUserInput();
+                  setTimestampInput(event.target.value);
+                }}
                 placeholder="例如 1795680000"
               />
             </Field>
@@ -387,14 +475,20 @@ export default function TimeView() {
               <button
                 type="button"
                 className={calendarMode === "solar-to-lunar" ? "active" : ""}
-                onClick={() => setCalendarMode("solar-to-lunar")}
+                onClick={() => {
+                  markUserInput();
+                  setCalendarMode("solar-to-lunar");
+                }}
               >
                 公历 → 农历
               </button>
               <button
                 type="button"
                 className={calendarMode === "lunar-to-solar" ? "active" : ""}
-                onClick={() => setCalendarMode("lunar-to-solar")}
+                onClick={() => {
+                  markUserInput();
+                  setCalendarMode("lunar-to-solar");
+                }}
               >
                 农历 → 公历
               </button>
@@ -410,7 +504,10 @@ export default function TimeView() {
                     min={`${LUNAR_MIN_YEAR}-01-01`}
                     max={`${LUNAR_MAX_YEAR}-12-31`}
                     value={solarDate}
-                    onChange={(event) => setSolarDate(event.target.value)}
+                    onChange={(event) => {
+                      markUserInput();
+                      setSolarDate(event.target.value);
+                    }}
                   />
                 </Field>
                 <button type="button" className="calendar-sync-button" onClick={syncLunarFromSolar}>
@@ -454,17 +551,19 @@ export default function TimeView() {
                     min={LUNAR_MIN_YEAR}
                     max={LUNAR_MAX_YEAR}
                     value={lunarDate.year}
-                    onChange={(event) =>
-                      setLunarDate((current) => ({ ...current, year: Number(event.target.value) }))
-                    }
+                    onChange={(event) => {
+                      markUserInput();
+                      setLunarDate((current) => ({ ...current, year: Number(event.target.value) }));
+                    }}
                   />
                 </Field>
                 <Field label="月份">
                   <select
                     value={lunarDate.month}
-                    onChange={(event) =>
-                      setLunarDate((current) => ({ ...current, month: Number(event.target.value) }))
-                    }
+                    onChange={(event) => {
+                      markUserInput();
+                      setLunarDate((current) => ({ ...current, month: Number(event.target.value) }));
+                    }}
                   >
                     {LUNAR_MONTH_OPTIONS.map((month) => (
                       <option value={month.value} key={month.value}>{month.label}</option>
@@ -474,9 +573,10 @@ export default function TimeView() {
                 <Field label="日期">
                   <select
                     value={lunarDate.day}
-                    onChange={(event) =>
-                      setLunarDate((current) => ({ ...current, day: Number(event.target.value) }))
-                    }
+                    onChange={(event) => {
+                      markUserInput();
+                      setLunarDate((current) => ({ ...current, day: Number(event.target.value) }));
+                    }}
                   >
                     {LUNAR_DAY_OPTIONS.map((day) => (
                       <option value={day.value} key={day.value}>{day.label}</option>
@@ -488,9 +588,10 @@ export default function TimeView() {
                     type="checkbox"
                     checked={lunarDate.leap}
                     disabled={!leapMonth}
-                    onChange={(event) =>
-                      setLunarDate((current) => ({ ...current, leap: event.target.checked }))
-                    }
+                    onChange={(event) => {
+                      markUserInput();
+                      setLunarDate((current) => ({ ...current, leap: event.target.checked }));
+                    }}
                   />
                   闰月
                   <small>{leapMonth ? `本年闰${LUNAR_MONTH_OPTIONS[leapMonth - 1].label}` : "本年无闰月"}</small>
@@ -534,6 +635,22 @@ export default function TimeView() {
           <div><Hourglass size={15} /><span>自动模式按常见 10 位秒 / 13 位毫秒时间戳识别。</span></div>
         </div>
       </main>
+
+      <HistoryDrawer
+        open={history.open}
+        onClose={() => history.setOpen(false)}
+        toolName="Time View"
+        records={history.records}
+        currentId={history.currentId}
+        saveState={history.saveState}
+        error={history.error}
+        setError={history.setError}
+        notice={history.notice}
+        onNew={history.startNew}
+        onRestore={history.restoreRecord}
+        onDelete={history.removeRecord}
+        onClear={history.clearHistory}
+      />
     </div>
   );
 }
