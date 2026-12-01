@@ -1,10 +1,12 @@
 import {
+  ArrowRightLeft,
   ArrowUpRight,
   Braces,
   Clock3,
   FileText,
   GitBranch,
   LockKeyhole,
+  Quote,
   Sparkles,
   Waypoints,
   Wrench,
@@ -58,6 +60,18 @@ const TOOLS = [
     icon: Clock3,
     tone: "violet",
     tags: ["Unix 时间戳", "当前时间", "公历", "农历"],
+  },
+  {
+    id: "escape-view",
+    number: "05",
+    title: "Escape View",
+    category: "String encoding",
+    description:
+      "在原始文本与 JSON 字符串字面量之间双向转换，快速处理引号、换行和控制字符。",
+    href: "/escape-view/",
+    icon: Quote,
+    tone: "coral",
+    tags: ["JSON 转义", "反转义", "控制字符", "完全本地"],
   },
 ];
 
@@ -164,6 +178,35 @@ function TimePreview() {
   );
 }
 
+function EscapePreview() {
+  return (
+    <div className="preview-stage escape-preview" aria-hidden="true">
+      <div className="preview-topline">
+        <span className="window-dots"><i /><i /><i /></span>
+        <span>string.json</span>
+        <span className="preview-escaped">ESCAPED</span>
+      </div>
+      <div className="mini-escape-flow">
+        <div className="mini-escape-source">
+          <small>RAW</small>
+          <code>{"{\"ok\":true"}</code>
+          <code>{",\"input_emitted\":false}"}</code>
+        </div>
+        <ArrowRightLeft size={16} />
+        <div className="mini-escape-output">
+          <small>JSON STRING</small>
+          <code>{"\"{\\\"ok\\\":true\\n,"}</code>
+          <code>{"\\\"input_emitted\\\":false}\""}</code>
+        </div>
+      </div>
+      <div className="escape-preview-note">
+        <Quote size={12} />
+        引号、换行和反斜杠一次处理
+      </div>
+    </div>
+  );
+}
+
 function ToolCard({ tool }) {
   const Icon = tool.icon;
   return (
@@ -187,6 +230,7 @@ function ToolCard({ tool }) {
       {tool.id === "json-view" && <JsonPreview />}
       {tool.id === "markdown-view" && <MarkdownPreview />}
       {tool.id === "time-view" && <TimePreview />}
+      {tool.id === "escape-view" && <EscapePreview />}
       <div className="tool-tags">
         {tool.tags.map((tag) => (
           <span key={tag}>{tag}</span>

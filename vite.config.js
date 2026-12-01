@@ -16,6 +16,7 @@ export default defineConfig({
         jsonView: resolve(process.cwd(), "json-view/index.html"),
         markdownView: resolve(process.cwd(), "markdown-view/index.html"),
         timeView: resolve(process.cwd(), "time-view/index.html"),
+        escapeView: resolve(process.cwd(), "escape-view/index.html"),
       },
     },
   },

@@ -304,6 +304,10 @@ textarea:focus-visible {
   border-color: #51436f;
 }
 
+.portal-tool-card.coral:hover {
+  border-color: #71453d;
+}
+
 .tool-card-header {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -346,6 +350,12 @@ textarea:focus-visible {
   border-color: #473b63;
 }
 
+.coral .tool-icon-large {
+  color: #ff9a84;
+  background: #351f1b;
+  border-color: #60382f;
+}
+
 .tool-open {
   display: inline-flex;
   align-items: center;
@@ -369,6 +379,10 @@ textarea:focus-visible {
 
 .portal-tool-card.violet:hover .tool-open {
   color: #b7a3f6;
+}
+
+.portal-tool-card.coral:hover .tool-open {
+  color: #ff9a84;
 }
 
 .tool-card-copy {
@@ -740,6 +754,88 @@ textarea:focus-visible {
   text-overflow: ellipsis;
 }
 
+.preview-escaped {
+  padding: 2px 5px;
+  color: #ff9a84;
+  background: #351f1b;
+  border-radius: 2px;
+  font-size: 7px;
+}
+
+.mini-escape-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr);
+  align-items: center;
+  gap: 8px;
+  padding: 21px 14px 13px;
+}
+
+.mini-escape-flow > svg {
+  color: #ff8a72;
+}
+
+.mini-escape-source,
+.mini-escape-output {
+  display: flex;
+  min-width: 0;
+  min-height: 82px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px;
+  background: #0f0e13;
+  border: 1px solid #2b2530;
+  border-radius: 4px;
+}
+
+.mini-escape-output {
+  background: #1d1313;
+  border-color: #4d302b;
+}
+
+.mini-escape-source small,
+.mini-escape-output small {
+  margin-bottom: 6px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 6px;
+}
+
+.mini-escape-output small {
+  color: #b97568;
+}
+
+.mini-escape-source code,
+.mini-escape-output code {
+  overflow: hidden;
+  color: var(--soft);
+  font-family: var(--mono);
+  font-size: 7px;
+  line-height: 1.7;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-escape-output code {
+  color: #f1b5a8;
+}
+
+.escape-preview-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px;
+  padding: 8px 10px;
+  color: #9f837c;
+  background: #151015;
+  border: 1px solid #2a222a;
+  border-radius: 4px;
+  font-size: 8px;
+}
+
+.escape-preview-note svg {
+  color: #ff8a72;
+}
+
 .tool-tags {
   display: flex;
   flex-wrap: wrap;
@@ -790,6 +886,14 @@ textarea:focus-visible {
   color: var(--faint);
   font-family: var(--mono);
   font-size: 8px;
+}
+
+@media (min-width: 1051px) {
+  .portal-tool-card:last-child:nth-child(odd) {
+    width: calc(50% - 8px);
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
 }
 
 @media (max-width: 1050px) {
