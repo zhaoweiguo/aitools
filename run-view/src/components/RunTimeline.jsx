@@ -387,6 +387,16 @@ export default function RunTimeline({ run, query, selectedStepId, onSelectStep }
     error: run.steps.filter((step) => step.error || step.status === "failed").length,
   };
 
+  function selectStepFromRail(stepId) {
+    onSelectStep(stepId);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`run-step-${stepId}`)?.scrollIntoView({
+        block: "center",
+        behavior: "smooth",
+      });
+    });
+  }
+
   return (
     <div className="timeline-layout">
       <section className="content-panel">
@@ -460,7 +470,7 @@ export default function RunTimeline({ run, query, selectedStepId, onSelectStep }
         <StepRail
           steps={run.steps}
           selectedStepId={selectedStepId}
-          onSelect={onSelectStep}
+          onSelect={selectStepFromRail}
         />
         <Inspector step={selectedStep} />
       </aside>

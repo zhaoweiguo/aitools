@@ -543,6 +543,16 @@ export default function TimelineView({
     system: trajectory.steps.filter((step) => step.source === "system").length,
   };
 
+  function selectStepFromRail(stepId) {
+    onSelectStep(stepId);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`step-${stepId}`)?.scrollIntoView({
+        block: "center",
+        behavior: "smooth",
+      });
+    });
+  }
+
   return (
     <div className="timeline-layout">
       <section className="content-panel">
@@ -655,7 +665,7 @@ export default function TimelineView({
         <StepsRail
           steps={trajectory.steps}
           selectedStepId={selectedStepId}
-          onSelect={onSelectStep}
+          onSelect={selectStepFromRail}
         />
         <Inspector
           step={selectedStep}
