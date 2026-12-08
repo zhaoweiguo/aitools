@@ -208,22 +208,37 @@ export function useToolHistory({
     };
   }, [persistCurrent, ready]);
 
-  const startNew = useCallback(async (...args) => {
+  const beginNewRecord = useCallback(async () => {
     await settlePendingSaves();
     try {
       await persistCurrent();
     } catch {
-      // Keep the current workspace available even if persistence fails.
+      // A new import can proceed even if the previous record failed to save.
     }
     currentIdRef.current = null;
     if (mountedRef.current) {
       setCurrentId(null);
       setSaveState("idle");
-      setOpen(false);
       setError("");
-      onNewRef.current(...args);
     }
   }, [persistCurrent, settlePendingSaves]);
+
+  const saveNow = useCallback(async () => {
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    if (debounceRef.current) {
+      window.clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    return persistCurrent();
+  }, [persistCurrent]);
+
+  const startNew = useCallback(async (...args) => {
+    await beginNewRecord();
+    if (mountedRef.current) {
+      setOpen(false);
+      onNewRef.current(...args);
+    }
+  }, [beginNewRecord]);
 
   const restoreRecord = useCallback(
     async (record) => {
@@ -307,6 +322,8 @@ export function useToolHistory({
     notice,
     setNotice,
     startNew,
+    beginNewRecord,
+    saveNow,
     restoreRecord,
     removeRecord,
     clearHistory,

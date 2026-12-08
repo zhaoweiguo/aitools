@@ -11,6 +11,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
+import HistorySidebar from "../../../shared/history/HistorySidebar.jsx";
 import { formatNumber, formatDateTime, getBundleStats } from "../lib/atif.js";
 
 const NAV_ITEMS = [
@@ -29,6 +30,7 @@ export default function Sidebar({
   onImport,
   onPaste,
   onDemo,
+  history,
   isDemo,
   mobileOpen,
   collapsed,
@@ -123,6 +125,19 @@ export default function Sidebar({
               );
             })}
           </nav>
+
+          <HistorySidebar
+            records={history.records}
+            currentId={history.currentId}
+            saveState={history.saveState}
+            error={history.error}
+            setError={history.setError}
+            notice={history.notice}
+            onNew={() => history.startNew("new")}
+            onRestore={history.restoreRecord}
+            onDelete={history.removeRecord}
+            onClear={history.clearHistory}
+          />
 
           {trajectory.subagents.length > 0 && (
             <section className="sidebar-section">

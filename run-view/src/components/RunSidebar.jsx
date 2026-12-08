@@ -10,6 +10,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
+import HistorySidebar from "../../../shared/history/HistorySidebar.jsx";
 import {
   EVENT_META,
   formatDateTime,
@@ -31,6 +32,7 @@ export default function RunSidebar({
   onImport,
   onPaste,
   onDemo,
+  history,
   isDemo,
   mobileOpen,
   collapsed,
@@ -137,6 +139,19 @@ export default function RunSidebar({
               );
             })}
           </nav>
+
+          <HistorySidebar
+            records={history.records}
+            currentId={history.currentId}
+            saveState={history.saveState}
+            error={history.error}
+            setError={history.setError}
+            notice={history.notice}
+            onNew={() => history.startNew("new")}
+            onRestore={history.restoreRecord}
+            onDelete={history.removeRecord}
+            onClear={history.clearHistory}
+          />
 
           <section className="sidebar-section run-event-mix-section">
             <div className="nav-label">

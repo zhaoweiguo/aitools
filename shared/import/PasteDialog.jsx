@@ -18,6 +18,7 @@ export default function PasteDialog({
   const [fileName, setFileName] = useState(defaultFileName);
   const [error, setError] = useState("");
   const [readingClipboard, setReadingClipboard] = useState(false);
+  const [loading, setLoading] = useState(false);
   const textareaRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -28,6 +29,7 @@ export default function PasteDialog({
     setFileName(defaultFileName);
     setError("");
     setReadingClipboard(false);
+    setLoading(false);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const timer = window.setTimeout(() => textareaRef.current?.focus(), 0);
@@ -42,16 +44,19 @@ export default function PasteDialog({
     };
   }, [defaultFileName, open]);
 
-  function loadContent() {
-    if (!source.trim()) {
-      setError(emptyMessage);
+  async function loadContent() {
+    if (!source.trim() || loading) {
+      if (!source.trim()) setError(emptyMessage);
       return;
     }
+    setLoading(true);
+    setError("");
     try {
-      onLoad(source, fileName.trim() || defaultFileName);
+      await onLoad(source, fileName.trim() || defaultFileName);
       onClose();
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : parseErrorMessage);
+      setLoading(false);
     }
   }
 
@@ -171,12 +176,12 @@ export default function PasteDialog({
         </div>
 
         <footer className="paste-dialog-footer">
-          <button type="button" className="secondary-button" onClick={onClose}>
+          <button type="button" className="secondary-button" onClick={onClose} disabled={loading}>
             取消
           </button>
-          <button type="button" className="primary-button" onClick={loadContent}>
-            <ClipboardPaste size={15} />
-            加载内容
+          <button type="button" className="primary-button" onClick={loadContent} disabled={loading}>
+            {loading ? <LoaderCircle size={15} className="spin" /> : <ClipboardPaste size={15} />}
+            {loading ? "保存中" : "加载内容"}
           </button>
         </footer>
       </section>

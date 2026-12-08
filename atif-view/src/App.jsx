@@ -16,7 +16,6 @@ import {
   X,
 } from "lucide-react";
 import { useToolHistory } from "../../shared/history/use-tool-history.js";
-import HistoryDrawer, { HistoryButton } from "../../shared/history/HistoryDrawer.jsx";
 import demo from "./lib/demo.js";
 import {
   buildAtifHistoryMetadata,
@@ -203,7 +202,9 @@ export default function App() {
         throw new Error("文件超过 100 MB，浏览器工作区可能无法稳定处理。");
       }
       const text = await file.text();
+      await history.beginNewRecord();
       applyAtifSource(text, file.name);
+      await history.saveNow();
     } catch (error) {
       setParseError(error instanceof Error ? error.message : "无法读取这个文件。");
     } finally {
@@ -212,8 +213,11 @@ export default function App() {
     }
   }
 
-  function importPastedContent(source, fileName) {
-    return applyAtifSource(source, fileName || "pasted.ATIF.json");
+  async function importPastedContent(source, fileName) {
+    await history.beginNewRecord();
+    const nextBundle = applyAtifSource(source, fileName || "pasted.ATIF.json");
+    await history.saveNow();
+    return nextBundle;
   }
 
   function loadDemo() {
@@ -283,6 +287,7 @@ export default function App() {
         onImport={openFilePicker}
         onPaste={openPasteDialog}
         onDemo={loadDemo}
+        history={history}
         isDemo={isDemo}
         mobileOpen={mobileSidebar}
         collapsed={sidebarCollapsed}
@@ -344,11 +349,6 @@ export default function App() {
                 <kbd>/</kbd>
               )}
             </label>
-            <HistoryButton
-              count={history.records.length}
-              saveState={history.saveState}
-              onClick={() => history.setOpen(true)}
-            />
             <button
               type="button"
               className="secondary-button paste-button"
@@ -467,22 +467,6 @@ export default function App() {
         hint="支持 ATIF JSON、JSONL 或多轨迹文件包，按 Ctrl/⌘ + Enter 也可加载。"
         emptyMessage="请先粘贴 ATIF 轨迹内容。"
         parseErrorMessage="无法解析粘贴的轨迹。"
-      />
-
-      <HistoryDrawer
-        open={history.open}
-        onClose={() => history.setOpen(false)}
-        toolName="ATIF轨迹"
-        records={history.records}
-        currentId={history.currentId}
-        saveState={history.saveState}
-        error={history.error}
-        setError={history.setError}
-        notice={history.notice}
-        onNew={() => history.startNew("new")}
-        onRestore={history.restoreRecord}
-        onDelete={history.removeRecord}
-        onClear={history.clearHistory}
       />
     </div>
   );

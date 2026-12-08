@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { useToolHistory } from "../../shared/history/use-tool-history.js";
-import HistoryDrawer, { HistoryButton } from "../../shared/history/HistoryDrawer.jsx";
 import demoJsonl from "./lib/demo.js";
 import {
   getRunHistoryMetadata,
@@ -176,7 +175,9 @@ export default function RunApp() {
         throw new Error("文件超过 100 MB，浏览器工作区可能无法稳定处理。");
       }
       const text = await file.text();
+      await history.beginNewRecord();
       applyRunSource(text, file.name);
+      await history.saveNow();
     } catch (error) {
       setParseError(error instanceof Error ? error.message : "无法读取这个文件。");
     } finally {
@@ -185,8 +186,11 @@ export default function RunApp() {
     }
   }
 
-  function importPastedContent(source, fileName) {
-    return applyRunSource(source, fileName || "pasted-opencode-run.jsonl");
+  async function importPastedContent(source, fileName) {
+    await history.beginNewRecord();
+    const nextRun = applyRunSource(source, fileName || "pasted-opencode-run.jsonl");
+    await history.saveNow();
+    return nextRun;
   }
 
   function showDemo() {
@@ -247,6 +251,7 @@ export default function RunApp() {
         onImport={openFilePicker}
         onPaste={openPasteDialog}
         onDemo={loadDemo}
+        history={history}
         isDemo={isDemo}
         mobileOpen={mobileSidebar}
         collapsed={sidebarCollapsed}
@@ -308,11 +313,6 @@ export default function RunApp() {
                 <kbd>/</kbd>
               )}
             </label>
-            <HistoryButton
-              count={history.records.length}
-              saveState={history.saveState}
-              onClick={() => history.setOpen(true)}
-            />
             <button
               type="button"
               className="secondary-button paste-button"
@@ -403,22 +403,6 @@ export default function RunApp() {
         hint="一行一个 JSON 事件，按 Ctrl/⌘ + Enter 也可加载。"
         emptyMessage="请先粘贴 OpenCode JSONL 内容。"
         parseErrorMessage="无法解析粘贴的日志。"
-      />
-
-      <HistoryDrawer
-        open={history.open}
-        onClose={() => history.setOpen(false)}
-        toolName="Open Code流式输出轨迹"
-        records={history.records}
-        currentId={history.currentId}
-        saveState={history.saveState}
-        error={history.error}
-        setError={history.setError}
-        notice={history.notice}
-        onNew={() => history.startNew("new")}
-        onRestore={history.restoreRecord}
-        onDelete={history.removeRecord}
-        onClear={history.clearHistory}
       />
     </div>
   );
