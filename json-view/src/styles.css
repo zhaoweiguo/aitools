@@ -237,6 +237,14 @@ textarea:focus-visible {
   font-size: 10px;
 }
 
+.json-title-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .format-switch {
   display: flex;
   gap: 2px;
@@ -244,6 +252,22 @@ textarea:focus-visible {
   background: #10171e;
   border: 1px solid var(--line-soft);
   border-radius: 6px;
+}
+
+.mode-switch button.active {
+  color: #111820;
+  background: var(--amber);
+}
+
+.jsonl-mode-note {
+  padding: 6px 8px;
+  color: var(--amber);
+  background: #241d13;
+  border: 1px solid #49371f;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 8px;
+  white-space: nowrap;
 }
 
 .format-switch button {
@@ -652,6 +676,126 @@ textarea:focus-visible {
 .json-number { color: var(--amber); }
 .json-literal { color: var(--violet); }
 
+.jsonl-output {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  opacity: 1;
+  transition: opacity 100ms ease;
+}
+
+.jsonl-output.pending {
+  opacity: 0.55;
+}
+
+.jsonl-summary-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 9px;
+  color: #e7b2b6;
+  background: #241519;
+  border: 1px solid #533038;
+  border-radius: 5px;
+  font-size: 9px;
+}
+
+.jsonl-summary-warning svg {
+  color: var(--red);
+  flex: 0 0 auto;
+}
+
+.jsonl-record {
+  min-width: 0;
+  overflow: hidden;
+  background: #101820;
+  border: 1px solid #202d36;
+  border-radius: 5px;
+}
+
+.jsonl-record.has-error {
+  border-color: #553039;
+}
+
+.jsonl-record.is-repaired {
+  border-color: #4c4029;
+}
+
+.jsonl-record-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  padding: 4px 8px;
+  color: var(--faint);
+  background: #131d25;
+  border-bottom: 1px solid #1d2932;
+  font-family: var(--mono);
+  font-size: 7px;
+}
+
+.jsonl-record-status {
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+.jsonl-record-status.valid {
+  color: var(--mint);
+  background: #193129;
+}
+
+.jsonl-record-status.repaired {
+  color: var(--amber);
+  background: #352b1b;
+}
+
+.jsonl-record-status.error {
+  color: var(--red);
+  background: #392025;
+}
+
+.jsonl-record-code {
+  display: block;
+  padding: 9px 10px;
+  color: #bcc8d0;
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.jsonl-record-error {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  color: #e3a4a9;
+  background: #211418;
+  border-top: 1px solid #43272d;
+  font-size: 8px;
+}
+
+.jsonl-record-error span,
+.jsonl-record-error small {
+  color: #9d6f74;
+  font-family: var(--mono);
+  font-size: 7px;
+}
+
+.jsonl-limit-note {
+  padding: 9px;
+  color: var(--muted);
+  background: #111920;
+  border: 1px dashed #2c3943;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 8px;
+  text-align: center;
+}
+
 .json-empty-state,
 .json-error-state {
   display: flex;
@@ -900,8 +1044,19 @@ textarea:focus-visible {
     font-size: 24px;
   }
 
+  .json-title-controls {
+    width: 100%;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
   .format-switch {
     width: 100%;
+  }
+
+  .jsonl-mode-note {
+    display: flex;
+    align-items: center;
   }
 
   .format-switch button {

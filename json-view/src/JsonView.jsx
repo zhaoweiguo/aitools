@@ -21,10 +21,18 @@ import HistoryDrawer, { HistoryButton } from "../../shared/history/HistoryDrawer
 import {
   buildJsonHistoryMetadata,
   countLines,
+  detectJsonInputMode,
   findJsonFoldRanges,
   formatJson,
+  formatJsonl,
   jsonTypeLabel,
 } from "./json-utils.js";
+
+const MODE_OPTIONS = [
+  { value: "auto", label: "自动" },
+  { value: "json", label: "JSON" },
+  { value: "jsonl", label: "JSONL" },
+];
 
 const INDENT_OPTIONS = [
   { value: "2", label: "2 空格" },
@@ -178,12 +186,73 @@ function JsonOutput({
   );
 }
 
+function JsonlOutput({ result, isPending }) {
+  const records = result.mode === "jsonl" && Array.isArray(result.records)
+    ? result.records
+    : [];
+  if (!records.length) {
+    return (
+      <div className="json-empty-state">
+        <span className="empty-json-icon"><Braces size={26} /></span>
+        <strong>{isPending ? "正在逐行解析…" : "JSONL 逐行结果会显示在这里"}</strong>
+        <p>每行一个 JSON 文档，空行会被忽略。</p>
+      </div>
+    );
+  }
+
+  const visibleRecords = records.slice(0, 3000);
+  return (
+    <div className={`jsonl-output ${isPending ? "pending" : ""}`}>
+      {result.errorCount > 0 && (
+        <div className="jsonl-summary-warning" role="alert">
+          <AlertTriangle size={15} />
+          <span>{result.errorCount} 行无法解析，错误行会保留在输出中。</span>
+        </div>
+      )}
+      {visibleRecords.map((record) => (
+        <article
+          className={`jsonl-record ${record.error ? "has-error" : ""} ${record.repaired ? "is-repaired" : ""}`}
+          key={record.lineNumber}
+        >
+          <div className="jsonl-record-meta">
+            <span>LINE {record.lineNumber}</span>
+            {record.error ? (
+              <span className="jsonl-record-status error">解析失败</span>
+            ) : record.repaired ? (
+              <span className="jsonl-record-status repaired">已修复</span>
+            ) : (
+              <span className="jsonl-record-status valid">有效</span>
+            )}
+          </div>
+          <code className="jsonl-record-code">
+            <HighlightedLine line={record.formatted} />
+          </code>
+          {record.error && (
+            <div className="jsonl-record-error">
+              <strong>{record.error.message}</strong>
+              {record.error.line && (
+                <span>行内第 {record.error.line} 行，第 {record.error.column} 列</span>
+              )}
+              {record.error.repairMessage && <small>{record.error.repairMessage}</small>}
+            </div>
+          )}
+        </article>
+      ))}
+      {result.records.length > visibleRecords.length && (
+        <div className="jsonl-limit-note">
+          已显示前 {visibleRecords.length} 条，仍有 {result.records.length - visibleRecords.length} 条未渲染。
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DropOverlay() {
   return (
     <div className="json-drop-overlay">
       <div>
         <FileJson2 size={30} />
-        <strong>放开以读取 JSON</strong>
+        <strong>放开以读取 JSON 或 JSONL</strong>
         <span>文件仅在当前浏览器处理</span>
       </div>
     </div>
@@ -193,6 +262,7 @@ function DropOverlay() {
 export default function JsonView() {
   const [source, setSource] = useState("");
   const [fileName, setFileName] = useState("");
+  const [mode, setMode] = useState("auto");
   const [indentMode, setIndentMode] = useState("2");
   const [result, setResult] = useState(() => formatJson(""));
   const [isFormatting, setIsFormatting] = useState(false);
@@ -209,9 +279,13 @@ export default function JsonView() {
         : new Map(),
     [result.formatted],
   );
+  const effectiveMode = useMemo(
+    () => (mode === "auto" ? detectJsonInputMode(source, fileName) : mode),
+    [fileName, mode, source],
+  );
   const historySnapshot = useMemo(
-    () => ({ source, fileName, indentMode }),
-    [source, fileName, indentMode],
+    () => ({ source, fileName, mode, indentMode }),
+    [source, fileName, mode, indentMode],
   );
   const history = useToolHistory({
     toolId: "json-view",
@@ -222,6 +296,7 @@ export default function JsonView() {
     onRestore: (payload = {}) => {
       setSource(payload.source || "");
       setFileName(payload.fileName || "");
+      setMode(payload.mode || "auto");
       setIndentMode(payload.indentMode || "2");
       setCollapsedLines(new Set());
       setNotice("");
@@ -229,6 +304,7 @@ export default function JsonView() {
     onNew: () => {
       setSource("");
       setFileName("");
+      setMode("auto");
       setIndentMode("2");
       setCollapsedLines(new Set());
       setNotice("");
@@ -237,22 +313,24 @@ export default function JsonView() {
 
   useEffect(() => {
     if (!source.trim()) {
-      setResult(formatJson(""));
+      setResult(effectiveMode === "jsonl" ? formatJsonl("") : formatJson(""));
       setIsFormatting(false);
       return undefined;
     }
     setIsFormatting(true);
     const timer = window.setTimeout(() => {
       setResult(
-        formatJson(source, {
-          indent: indentMode === "minify" ? 2 : Number(indentMode),
-          minify: indentMode === "minify",
-        }),
+        effectiveMode === "jsonl"
+          ? formatJsonl(source)
+          : formatJson(source, {
+              indent: indentMode === "minify" ? 2 : Number(indentMode),
+              minify: indentMode === "minify",
+            }),
       );
       setIsFormatting(false);
     }, 140);
     return () => window.clearTimeout(timer);
-  }, [source, indentMode]);
+  }, [effectiveMode, source, indentMode]);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -307,7 +385,7 @@ export default function JsonView() {
 
   async function loadFile(file) {
     if (file.size > 50 * 1024 * 1024) {
-      setNotice("文件超过 50 MB，请使用更小的 JSON 文件。");
+      setNotice("文件超过 50 MB，请使用更小的 JSON 或 JSONL 文件。");
       return;
     }
     try {
@@ -339,14 +417,21 @@ export default function JsonView() {
 
   function downloadFormatted() {
     if (!result.formatted) return;
-    const base = fileName ? fileName.replace(/\.json$/i, "") : "formatted";
-    const blob = new Blob([result.formatted], { type: "application/json;charset=utf-8" });
+    const isJsonl = result.mode === "jsonl";
+    const base = fileName
+      ? fileName.replace(/\.(json|jsonl|ndjson)$/i, "")
+      : "formatted";
+    const blob = new Blob([result.formatted], {
+      type: isJsonl ? "application/x-ndjson;charset=utf-8" : "application/json;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = result.previewOnly
       ? `${base}.preview.txt`
-      : `${base}.formatted.json`;
+      : isJsonl
+        ? `${base}.formatted.jsonl`
+        : `${base}.formatted.json`;
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -379,17 +464,27 @@ export default function JsonView() {
 
   const inputLines = countLines(source);
   const inputBytes = new TextEncoder().encode(source).length;
-  const status = result.error
-    ? result.formatted
-      ? result.repaired
-        ? { label: "已修复预览", tone: "warning" }
-        : { label: "结构预览", tone: "warning" }
-      : { label: "需要修正", tone: "error" }
-    : isFormatting
-      ? { label: "格式化中", tone: "pending" }
+  const status = result.mode === "jsonl"
+    ? isFormatting
+      ? { label: "逐行检查中", tone: "pending" }
       : result.empty
         ? { label: "等待输入", tone: "idle" }
-        : { label: "JSON 有效", tone: "valid" };
+        : result.errorCount
+          ? { label: `${result.errorCount} 行错误`, tone: "error" }
+          : result.repairedCount
+            ? { label: `${result.repairedCount} 行已修复`, tone: "warning" }
+            : { label: "JSONL 有效", tone: "valid" }
+    : result.error
+      ? result.formatted
+        ? result.repaired
+          ? { label: "已修复预览", tone: "warning" }
+          : { label: "结构预览", tone: "warning" }
+        : { label: "需要修正", tone: "error" }
+      : isFormatting
+        ? { label: "格式化中", tone: "pending" }
+        : result.empty
+          ? { label: "等待输入", tone: "idle" }
+          : { label: "JSON 有效", tone: "valid" };
 
   return (
     <div className="json-shell">
@@ -397,7 +492,7 @@ export default function JsonView() {
         ref={inputRef}
         className="visually-hidden"
         type="file"
-        accept=".json,application/json,text/json,text/plain"
+        accept=".json,.jsonl,.ndjson,application/json,application/x-ndjson,text/json,text/plain"
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) loadFile(file);
@@ -428,7 +523,7 @@ export default function JsonView() {
           />
           <button type="button" className="json-primary-button" onClick={chooseFile}>
             <Upload size={15} />
-            打开 JSON
+            打开文件
           </button>
         </div>
       </header>
@@ -436,22 +531,44 @@ export default function JsonView() {
       <main className="json-main">
         <div className="json-title-row">
           <div>
-            <span className="json-eyebrow">JSON / UTILITY 02</span>
-            <h1>格式化 JSON</h1>
-            <p>输入后自动校验和排版，文件不会离开浏览器。</p>
+            <span className="json-eyebrow">JSON / JSONL · UTILITY 03</span>
+            <h1>{effectiveMode === "jsonl" ? "格式化 JSONL" : "格式化 JSON"}</h1>
+            <p>
+              {effectiveMode === "jsonl"
+                ? "每行独立校验，空行会被忽略，错误不会影响其他记录。"
+                : "输入后自动校验和排版，文件不会离开浏览器。"}
+            </p>
           </div>
-          <div className="format-switch" role="group" aria-label="格式化方式">
-            {INDENT_OPTIONS.map((option) => (
-              <button
-                type="button"
-                key={option.value}
-                className={indentMode === option.value ? "active" : ""}
-                onClick={() => setIndentMode(option.value)}
-              >
-                {option.value === "minify" && <Minimize2 size={12} />}
-                {option.label}
-              </button>
-            ))}
+          <div className="json-title-controls">
+            <div className="format-switch mode-switch" role="group" aria-label="输入格式">
+              {MODE_OPTIONS.map((option) => (
+                <button
+                  type="button"
+                  key={option.value}
+                  className={mode === option.value ? "active" : ""}
+                  onClick={() => setMode(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            {effectiveMode === "jsonl" ? (
+              <span className="jsonl-mode-note">每行一个 JSON</span>
+            ) : (
+              <div className="format-switch" role="group" aria-label="格式化方式">
+                {INDENT_OPTIONS.map((option) => (
+                  <button
+                    type="button"
+                    key={option.value}
+                    className={indentMode === option.value ? "active" : ""}
+                    onClick={() => setIndentMode(option.value)}
+                  >
+                    {option.value === "minify" && <Minimize2 size={12} />}
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -462,7 +579,7 @@ export default function JsonView() {
             {source && <small>{inputBytes.toLocaleString("zh-CN")} bytes</small>}
           </div>
           <div className="json-toolbar-actions">
-            <button type="button" onClick={chooseFile} title="打开 JSON 文件">
+            <button type="button" onClick={chooseFile} title="打开 JSON 或 JSONL 文件">
               <Upload size={14} />
               打开
             </button>
@@ -501,7 +618,7 @@ export default function JsonView() {
             <div className="pane-heading">
               <div>
                 <span className="pane-label">INPUT</span>
-                <strong>源 JSON</strong>
+                <strong>{effectiveMode === "jsonl" ? "源 JSONL" : "源 JSON"}</strong>
               </div>
               <span className="pane-counter">{inputLines ? `${inputLines} 行` : "空"}</span>
             </div>
@@ -512,12 +629,14 @@ export default function JsonView() {
                 if (fileName) setFileName("");
               }}
               spellCheck="false"
-              aria-label="JSON 输入"
-              placeholder={'{\n  "project": "aitool",\n  "tools": ["atif-view", "json-view"],\n  "local": true\n}'}
+              aria-label={effectiveMode === "jsonl" ? "JSONL 输入" : "JSON 输入"}
+              placeholder={effectiveMode === "jsonl"
+                ? '{"type":"event","message":"first record"}\n{"type":"event","message":"second record"}'
+                : '{\n  "project": "aitool",\n  "tools": ["atif-view", "json-view"],\n  "local": true\n}'}
             />
             <div className="pane-footer">
-              <span>{inputBytes ? `${inputBytes.toLocaleString("zh-CN")} bytes` : "支持拖入 .json 文件"}</span>
-              <span>自动格式化</span>
+              <span>{inputBytes ? `${inputBytes.toLocaleString("zh-CN")} bytes` : "支持拖入 .json、.jsonl 和 .ndjson 文件"}</span>
+              <span>{effectiveMode === "jsonl" ? "逐行格式化" : "自动格式化"}</span>
             </div>
           </section>
 
@@ -525,14 +644,14 @@ export default function JsonView() {
             <div className="pane-heading">
               <div>
                 <span className="pane-label">OUTPUT</span>
-                <strong>格式化结果</strong>
+                <strong>{effectiveMode === "jsonl" ? "逐行结果" : "格式化结果"}</strong>
               </div>
               <div className="output-heading-actions">
                 <span className={`validation-badge ${status.tone}`}>
                   <i />
                   {status.label}
                 </span>
-                {foldRanges.size > 0 && (
+                {effectiveMode === "json" && foldRanges.size > 0 && (
                   <button
                     type="button"
                     className="fold-all-button"
@@ -546,24 +665,41 @@ export default function JsonView() {
               </div>
             </div>
             <div className="json-output-scroll">
-              <JsonOutput
-                result={result}
-                isPending={isFormatting}
-                onApplyRepair={applyRepairResult}
-                foldRanges={foldRanges}
-                collapsedLines={collapsedLines}
-                onToggleFold={toggleFold}
-              />
+              {effectiveMode === "jsonl" ? (
+                <JsonlOutput result={result} isPending={isFormatting} />
+              ) : (
+                <JsonOutput
+                  result={result}
+                  isPending={isFormatting}
+                  onApplyRepair={applyRepairResult}
+                  foldRanges={foldRanges}
+                  collapsedLines={collapsedLines}
+                  onToggleFold={toggleFold}
+                />
+              )}
             </div>
             <div className="pane-footer result-stats">
-              <span>{result.empty ? "0 行" : `${countLines(result.formatted)} 行`}</span>
+              <span>
+                {result.empty
+                  ? result.mode === "jsonl"
+                    ? "0 条"
+                    : "0 行"
+                  : result.mode === "jsonl"
+                    ? `${result.totalRecords} 条`
+                    : `${countLines(result.formatted)} 行`}
+              </span>
               <span>{result.empty ? "0 bytes" : `${result.bytes.toLocaleString("zh-CN")} bytes`}</span>
-              {!result.empty && !result.error && (
+              {result.mode === "jsonl" ? (
+                <>
+                  <span>{result.validCount} valid</span>
+                  {result.errorCount > 0 && <span>{result.errorCount} errors</span>}
+                </>
+              ) : !result.empty && !result.error ? (
                 <>
                   <span>{jsonTypeLabel(result.parsed)}</span>
                   <span>{result.stats.keys} keys</span>
                 </>
-              )}
+              ) : null}
             </div>
           </section>
         </div>
@@ -583,7 +719,11 @@ export default function JsonView() {
           </div>
           <div className="json-tip">
             <Sparkles size={15} />
-            <span>支持直接粘贴、拖放文件与实时校验</span>
+            <span>
+              {effectiveMode === "jsonl"
+                ? "支持空行忽略、单行修复与逐行错误定位"
+                : "支持直接粘贴、拖放文件与实时校验"}
+            </span>
           </div>
         </div>
       </main>

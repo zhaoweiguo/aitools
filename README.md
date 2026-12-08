@@ -11,7 +11,7 @@ A collection of browser-local developer tools, published at
 | `/entry/` | Directory alias of the tool portal |
 | `/atif-view/` | ATIF v1.x trajectory viewer with file upload and paste import |
 | `/run-view/` | `opencode run --format json` JSONL viewer with file upload and paste import |
-| `/json-view/` | JSON formatter, validator, and tolerant repair preview |
+| `/json-view/` | JSON and JSONL formatter, validator, and tolerant repair preview |
 | `/markdown-view/` | Markdown editor, YAML front matter, and live GFM preview |
 | `/time-view/` | Unix timestamp, Gregorian, and lunar calendar converter |
 
@@ -30,7 +30,7 @@ opencode run --format json "Explain this repository" > opencode-run.jsonl
 entry/          Portal source
 atif-view/      ATIF trajectory viewer
 run-view/       OpenCode JSONL event viewer
-json-view/      JSON formatter
+json-view/      JSON and JSONL formatter
 markdown-view/  Markdown editor and live preview
 time-view/      Timestamp and calendar converter
 public/         Shared static assets

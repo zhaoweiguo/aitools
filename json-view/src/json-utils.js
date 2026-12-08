@@ -273,6 +273,123 @@ export function formatJson(input, options = {}) {
   };
 }
 
+export function detectJsonInputMode(input, fileName = "") {
+  const source = stripBom(input);
+  if (!source.trim()) return "json";
+  if (/\.(jsonl|ndjson)$/i.test(fileName)) return "jsonl";
+  if (/\.json$/i.test(fileName)) return "json";
+
+  try {
+    JSON.parse(source);
+    return "json";
+  } catch {
+    const lines = source
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (lines.length < 2) return "json";
+    const structuredLines = lines.filter((line) => /^[{[]/.test(line)).length;
+    const parseableLines = lines.filter((line) => {
+      try {
+        JSON.parse(line);
+        return true;
+      } catch {
+        return false;
+      }
+    }).length;
+    return structuredLines >= Math.ceil(lines.length / 2) && parseableLines > 0
+      ? "jsonl"
+      : "json";
+  }
+}
+
+export function formatJsonl(input) {
+  const source = stripBom(input);
+  const lines = source.split(/\r?\n/);
+  const records = [];
+  const stats = {
+    ...EMPTY_STATS,
+    type: "jsonl",
+  };
+  let repairedCount = 0;
+  let errorCount = 0;
+  let firstError = null;
+
+  lines.forEach((raw, index) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+
+    let parsed;
+    let repaired = false;
+    let strictError = null;
+    let repairError = null;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch (error) {
+      strictError = explainJsonError(error, trimmed);
+      try {
+        parsed = JSON.parse(jsonrepair(trimmed));
+        repaired = true;
+        repairedCount += 1;
+      } catch (error) {
+        repairError = error instanceof Error ? error.message : String(error);
+      }
+    }
+
+    const recordStats = parsed === undefined ? { ...EMPTY_STATS } : summarizeJson(parsed);
+    if (parsed !== undefined) {
+      stats.nodes += recordStats.nodes;
+      stats.keys += recordStats.keys;
+      stats.objects += recordStats.objects;
+      stats.arrays += recordStats.arrays;
+      stats.maxDepth = Math.max(stats.maxDepth, recordStats.maxDepth);
+    }
+
+    const recordError = parsed === undefined
+      ? {
+          ...strictError,
+          repairMessage: repairError,
+        }
+      : null;
+    if (recordError) {
+      errorCount += 1;
+      if (!firstError) firstError = { ...recordError, line: index + 1 };
+    }
+
+    records.push({
+      index: records.length + 1,
+      lineNumber: index + 1,
+      raw,
+      parsed,
+      formatted: parsed === undefined ? trimmed : JSON.stringify(parsed),
+      valid: parsed !== undefined,
+      repaired,
+      stats: recordStats,
+      error: recordError,
+    });
+  });
+
+  const formatted = records.map((record) => record.formatted).join("\n");
+  const validCount = records.length - errorCount;
+  return {
+    mode: "jsonl",
+    ok: errorCount === 0,
+    valid: errorCount === 0,
+    repaired: repairedCount > 0,
+    empty: records.length === 0,
+    formatted,
+    parsed: records.filter((record) => record.valid).map((record) => record.parsed),
+    records,
+    stats,
+    bytes: new TextEncoder().encode(formatted).length,
+    error: firstError,
+    totalRecords: records.length,
+    validCount,
+    repairedCount,
+    errorCount,
+  };
+}
+
 export function jsonTypeLabel(value) {
   if (Array.isArray(value)) return "Array";
   if (value === null) return "Null";
@@ -280,13 +397,25 @@ export function jsonTypeLabel(value) {
   return value.constructor?.name || typeof value;
 }
 
-export function buildJsonHistoryMetadata({ source, fileName, indentMode }, result = null) {
+export function buildJsonHistoryMetadata({ source, fileName, indentMode, mode = "auto" }, result = null) {
   const compact = String(source || "").replace(/\s+/g, " ").trim();
   let title = fileName || compact.slice(0, 56) || "未命名 JSON";
   if (!fileName && result?.parsed && typeof result.parsed === "object" && !Array.isArray(result.parsed)) {
     const firstKey = Object.keys(result.parsed)[0];
     if (firstKey) title = `${firstKey} · JSON`;
   }
+  if (result?.mode === "jsonl") {
+    const status = result.errorCount
+      ? `${result.errorCount} 行有错误`
+      : result.repairedCount
+        ? `${result.repairedCount} 行已修复`
+        : "有效 JSONL";
+    return {
+      title: fileName || title || `JSONL · ${result.totalRecords} 条`,
+      summary: `${result.totalRecords} 条 · ${status} · ${mode === "auto" ? "自动识别" : "JSONL 模式"}`,
+    };
+  }
+
   const formatLabel =
     indentMode === "minify" ? "压缩" : `${indentMode || 2} 空格缩进`;
   const status = result?.previewOnly

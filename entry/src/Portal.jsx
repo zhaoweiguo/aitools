@@ -44,11 +44,11 @@ const TOOLS = [
     title: "JSON View",
     category: "Data formatting",
     description:
-      "粘贴、拖入或选择 JSON 文件，实时格式化并检查结构、行数和数据规模。",
+      "粘贴、拖入或选择 JSON / JSONL 文件，实时格式化、逐行校验并检查数据规模。",
     href: "/json-view/",
     icon: Braces,
     tone: "amber",
-    tags: ["自动格式化", "语法检查", "复制下载", "完全本地"],
+    tags: ["JSON / JSONL", "逐行校验", "自动格式化", "完全本地"],
   },
   {
     id: "markdown-view",

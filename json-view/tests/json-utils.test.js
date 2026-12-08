@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   countLines,
+  detectJsonInputMode,
   explainJsonError,
   findJsonFoldRanges,
   formatInvalidJsonStructure,
   formatJson,
+  formatJsonl,
   buildJsonHistoryMetadata,
   jsonTypeLabel,
   stripBom,
@@ -138,6 +140,71 @@ test("builds readable history metadata for JSON records", () => {
       formatJson("}{"),
     ).title,
     "broken.json",
+  );
+});
+
+test("formats each non-empty JSONL line independently", () => {
+  const source = [
+    ' { "id": 1, "ok": true } ',
+    "",
+    '{"id":2,"tags":["a","b"]}',
+  ].join("\n");
+  const result = formatJsonl(source);
+  assert.equal(result.mode, "jsonl");
+  assert.equal(result.valid, true);
+  assert.equal(result.totalRecords, 2);
+  assert.equal(result.validCount, 2);
+  assert.equal(result.errorCount, 0);
+  assert.equal(result.records[0].lineNumber, 1);
+  assert.equal(result.records[1].lineNumber, 3);
+  assert.equal(result.formatted, '{"id":1,"ok":true}\n{"id":2,"tags":["a","b"]}');
+  assert.deepEqual(JSON.parse(result.formatted.split("\n")[1]), {
+    id: 2,
+    tags: ["a", "b"],
+  });
+});
+
+test("repairs or reports individual JSONL lines without affecting valid lines", () => {
+  const source = [
+    '{"ok":true}',
+    "{name: 'repair me'}",
+    "}{",
+  ].join("\n");
+  const result = formatJsonl(source);
+  assert.equal(result.totalRecords, 3);
+  assert.equal(result.repairedCount, 1);
+  assert.equal(result.errorCount, 1);
+  assert.equal(result.records[0].valid, true);
+  assert.equal(result.records[1].repaired, true);
+  assert.equal(result.records[2].valid, false);
+  assert.equal(result.records[2].lineNumber, 3);
+  assert.equal(result.error.line, 3);
+  assert.match(result.error.message, /JSON|Unexpected|Expected/i);
+  assert.match(result.formatted.split("\n")[1], /"name":"repair me"/);
+  assert.equal(result.formatted.split("\n")[2], "}{");
+});
+
+test("detects JSON and JSONL from extension, whole-document validity, or line structure", () => {
+  assert.equal(detectJsonInputMode('{"a":1}'), "json");
+  assert.equal(detectJsonInputMode('{"a":1}\n{"b":2}'), "jsonl");
+  assert.equal(detectJsonInputMode('{\n "a": 1\n}', "pretty.json"), "json");
+  assert.equal(detectJsonInputMode('{"a":1}', "events.jsonl"), "jsonl");
+  assert.equal(detectJsonInputMode('{"a":1}', "data.json"), "json");
+  assert.equal(detectJsonInputMode("not json\nstill not json"), "json");
+});
+
+test("builds JSONL history metadata with record and error counts", () => {
+  const source = '{"ok":true}\n}{';
+  const result = formatJsonl(source);
+  assert.deepEqual(
+    buildJsonHistoryMetadata(
+      { source, fileName: "events.jsonl", indentMode: "2", mode: "auto" },
+      result,
+    ),
+    {
+      title: "events.jsonl",
+      summary: "2 条 · 1 行有错误 · 自动识别",
+    },
   );
 });
 
