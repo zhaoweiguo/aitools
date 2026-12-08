@@ -53,7 +53,7 @@ export default function Sidebar({
             <i />
           </div>
           <div className="brand-copy">
-            <strong>ATIF Lens</strong>
+            <strong>ATIF轨迹</strong>
             <span>Trajectory viewer</span>
           </div>
           <button

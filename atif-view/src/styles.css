@@ -598,6 +598,28 @@ input:focus-visible {
   flex: 0 0 auto;
 }
 
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 8px;
+  color: var(--muted);
+  background: #111820;
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.home-link:hover {
+  color: var(--text);
+  background: #182129;
+  border-color: #34434e;
+}
+
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -1463,7 +1485,7 @@ input:focus-visible {
 }
 
 .steps-rail-header {
-  padding: 15px 14px 0;
+  padding: 15px 14px 12px;
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -1491,19 +1513,22 @@ input:focus-visible {
 
 .steps-rail {
   display: flex;
-  gap: 3px;
-  overflow-x: auto;
-  padding-bottom: 8px;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(52vh, 460px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 3px;
   scrollbar-width: thin;
 }
 
 .step-rail-item {
   display: flex;
   align-items: center;
-  min-width: 104px;
-  max-width: 145px;
-  gap: 5px;
-  padding: 5px 6px;
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+  padding: 6px 7px;
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
@@ -3576,6 +3601,15 @@ input:focus-visible {
   .topbar {
     min-height: 64px;
     padding: 0 16px;
+  }
+
+  .home-link {
+    width: 30px;
+    padding: 0;
+  }
+
+  .home-link span {
+    display: none;
   }
 
   .timeline-layout {

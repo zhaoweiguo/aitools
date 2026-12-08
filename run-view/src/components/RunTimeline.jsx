@@ -15,7 +15,7 @@ import {
   Wrench,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   argumentValue,
   formatClock,
@@ -231,16 +231,29 @@ function StepCard({ step, selected, onSelect }) {
 }
 
 function StepRail({ steps, selectedStepId, onSelect }) {
+  const railRef = useRef(null);
+  const activeRef = useRef(null);
+
+  useEffect(() => {
+    if (!activeRef.current || !railRef.current) return;
+    const rail = railRef.current.getBoundingClientRect();
+    const active = activeRef.current.getBoundingClientRect();
+    if (active.top < rail.top || active.bottom > rail.bottom) {
+      activeRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }, [selectedStepId]);
+
   return (
     <div className="steps-rail-header run-step-rail">
       <div>
-        <span className="eyebrow">MESSAGES</span>
+        <span className="eyebrow">STEPS</span>
         <span>{steps.length}</span>
       </div>
       <div className="rail-divider" />
-      <div className="steps-rail">
+      <div className="steps-rail" ref={railRef} aria-label="消息步骤导航">
         {steps.map((step) => (
           <button
+            ref={step.id === selectedStepId ? activeRef : null}
             type="button"
             key={step.id}
             className={`step-rail-item ${step.id === selectedStepId ? "active" : ""}`}

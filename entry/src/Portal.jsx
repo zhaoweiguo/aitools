@@ -17,7 +17,7 @@ const TOOLS = [
   {
     id: "atif-view",
     number: "01",
-    title: "ATIF Lens",
+    title: "ATIF轨迹",
     category: "Trajectory intelligence",
     description:
       "把 Agent 的执行过程拆成可浏览的步骤、工具调用、运行指标和子代理上下文。",
@@ -29,7 +29,7 @@ const TOOLS = [
   {
     id: "run-view",
     number: "02",
-    title: "Run Lens",
+    title: "Open Code流式输出轨迹",
     category: "Stream intelligence",
     description:
       "读取 opencode run 的 JSONL 事件流，按消息聚合文本与工具调用，并保留逐行原始事件。",

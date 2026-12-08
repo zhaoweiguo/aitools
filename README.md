@@ -18,7 +18,7 @@ A collection of browser-local developer tools, published at
 All file parsing happens in the browser. Uploaded content is not sent to an
 application server.
 
-To create a log for Run Lens:
+To create a log for Open Code流式输出轨迹:
 
 ```bash
 opencode run --format json "Explain this repository" > opencode-run.jsonl

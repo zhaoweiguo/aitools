@@ -5,6 +5,7 @@ import {
   ClipboardPaste,
   FileUp,
   History,
+  House,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -271,6 +272,10 @@ export default function RunApp() {
             >
               {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
             </button>
+            <a className="home-link" href="/" title="返回首页" aria-label="返回首页">
+              <House size={15} />
+              <span>首页</span>
+            </a>
             <div className="page-heading">
               <div className="page-heading-icon">
                 <ViewIcon size={17} />
@@ -396,7 +401,7 @@ export default function RunApp() {
       <HistoryDrawer
         open={history.open}
         onClose={() => history.setOpen(false)}
-        toolName="Run Lens"
+        toolName="Open Code流式输出轨迹"
         records={history.records}
         currentId={history.currentId}
         saveState={history.saveState}

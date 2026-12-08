@@ -60,7 +60,7 @@ export default function RunSidebar({
             <i />
           </div>
           <div className="brand-copy">
-            <strong>Run Lens</strong>
+            <strong>Open Code流式输出轨迹</strong>
             <span>OpenCode event viewer</span>
           </div>
           <button

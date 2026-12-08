@@ -187,7 +187,7 @@ console.log(tools.join(" / "));
 
 | 工具 | 状态 |
 | --- | --- |
-| ATIF Lens | Ready |
+| ATIF轨迹 | Ready |
 | JSON View | Ready |
 | Markdown View | Ready |
 `;

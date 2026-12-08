@@ -34,6 +34,12 @@
   background: var(--amber);
 }
 
+.run-sidebar .brand-copy strong {
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
 .run-sidebar .active-run-label > span:first-child,
 .run-view .primary-button {
   color: #06191c;
@@ -410,7 +416,7 @@
 }
 
 .run-step-rail .step-rail-item {
-  min-width: 126px;
+  min-width: 0;
 }
 
 .run-events-panel {
