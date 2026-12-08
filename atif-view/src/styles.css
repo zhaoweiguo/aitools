@@ -527,6 +527,12 @@ input:focus-visible {
   border-color: #3b4c59;
 }
 
+.sidebar-import-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .sidebar-close-mobile {
   display: none !important;
 }

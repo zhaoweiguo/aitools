@@ -26,7 +26,7 @@ import RunTimeline from "./components/RunTimeline.jsx";
 import RunEvents from "./components/RunEvents.jsx";
 import RunTools from "./components/RunTools.jsx";
 import RunMetrics from "./components/RunMetrics.jsx";
-import PasteDialog from "./components/PasteDialog.jsx";
+import PasteDialog from "../../shared/import/PasteDialog.jsx";
 
 const VIEW_DETAILS = {
   timeline: {
@@ -396,6 +396,13 @@ export default function RunApp() {
         open={pasteOpen}
         onClose={() => setPasteOpen(false)}
         onLoad={importPastedContent}
+        defaultFileName="pasted-opencode-run.jsonl"
+        title="粘贴日志内容"
+        contentLabel="JSONL 内容"
+        placeholder={'{"type":"step_start","timestamp":...,"sessionID":"ses_...","part":{...}}\n{"type":"text",...}\n{"type":"tool_use",...}'}
+        hint="一行一个 JSON 事件，按 Ctrl/⌘ + Enter 也可加载。"
+        emptyMessage="请先粘贴 OpenCode JSONL 内容。"
+        parseErrorMessage="无法解析粘贴的日志。"
       />
 
       <HistoryDrawer

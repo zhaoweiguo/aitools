@@ -3,6 +3,7 @@ import {
   ChartNoAxesCombined,
   ChevronDown,
   CircleDot,
+  ClipboardPaste,
   FileJson2,
   History,
   Sparkles,
@@ -26,6 +27,7 @@ export default function Sidebar({
   onViewChange,
   onOpenTrajectory,
   onImport,
+  onPaste,
   onDemo,
   isDemo,
   mobileOpen,
@@ -178,10 +180,16 @@ export default function Sidebar({
             <Activity size={14} />
             <span>文件仅在本机浏览器解析</span>
           </div>
-          <button type="button" className="sidebar-upload" onClick={onImport}>
-            <Upload size={16} />
-            打开另一份轨迹
-          </button>
+          <div className="sidebar-import-actions">
+            <button type="button" className="sidebar-upload" onClick={onPaste}>
+              <ClipboardPaste size={16} />
+              粘贴轨迹内容
+            </button>
+            <button type="button" className="sidebar-upload" onClick={onImport}>
+              <Upload size={16} />
+              打开另一份轨迹
+            </button>
+          </div>
         </div>
       </aside>
     </>

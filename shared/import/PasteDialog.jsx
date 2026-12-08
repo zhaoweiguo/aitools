@@ -1,11 +1,21 @@
 import { ClipboardPaste, FileJson2, LoaderCircle, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import "./paste-dialog.css";
 
-const DEFAULT_FILE_NAME = "pasted-opencode-run.jsonl";
-
-export default function PasteDialog({ open, onClose, onLoad }) {
+export default function PasteDialog({
+  open,
+  onClose,
+  onLoad,
+  defaultFileName = "pasted-content.json",
+  title = "粘贴文件内容",
+  contentLabel = "文件内容",
+  placeholder = "",
+  hint = "按 Ctrl/⌘ + Enter 也可加载。",
+  emptyMessage = "请先粘贴文件内容。",
+  parseErrorMessage = "无法解析粘贴的内容。",
+}) {
   const [source, setSource] = useState("");
-  const [fileName, setFileName] = useState(DEFAULT_FILE_NAME);
+  const [fileName, setFileName] = useState(defaultFileName);
   const [error, setError] = useState("");
   const [readingClipboard, setReadingClipboard] = useState(false);
   const textareaRef = useRef(null);
@@ -15,7 +25,7 @@ export default function PasteDialog({ open, onClose, onLoad }) {
   useEffect(() => {
     if (!open) return undefined;
     setSource("");
-    setFileName(DEFAULT_FILE_NAME);
+    setFileName(defaultFileName);
     setError("");
     setReadingClipboard(false);
     const previousOverflow = document.body.style.overflow;
@@ -30,18 +40,18 @@ export default function PasteDialog({ open, onClose, onLoad }) {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open]);
+  }, [defaultFileName, open]);
 
   function loadContent() {
     if (!source.trim()) {
-      setError("请先粘贴 OpenCode JSONL 内容。");
+      setError(emptyMessage);
       return;
     }
     try {
-      onLoad(source, fileName.trim() || DEFAULT_FILE_NAME);
+      onLoad(source, fileName.trim() || defaultFileName);
       onClose();
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "无法解析粘贴的日志。");
+      setError(loadError instanceof Error ? loadError.message : parseErrorMessage);
     }
   }
 
@@ -90,7 +100,7 @@ export default function PasteDialog({ open, onClose, onLoad }) {
           </div>
           <div>
             <span className="eyebrow">IMPORT TEXT</span>
-            <h2 id="paste-dialog-title">粘贴日志内容</h2>
+            <h2 id="paste-dialog-title">{title}</h2>
           </div>
           <button
             type="button"
@@ -111,14 +121,14 @@ export default function PasteDialog({ open, onClose, onLoad }) {
               <input
                 value={fileName}
                 onChange={(event) => setFileName(event.target.value)}
-                placeholder={DEFAULT_FILE_NAME}
+                placeholder={defaultFileName}
                 spellCheck={false}
               />
             </span>
           </label>
 
           <div className="paste-editor-heading">
-            <label htmlFor="paste-log-source">JSONL 内容</label>
+            <label htmlFor="paste-log-source">{contentLabel}</label>
             <button
               type="button"
               className="paste-clipboard-button"
@@ -148,7 +158,7 @@ export default function PasteDialog({ open, onClose, onLoad }) {
                 loadContent();
               }
             }}
-            placeholder={'{"type":"step_start","timestamp":...,"sessionID":"ses_...","part":{...}}\n{"type":"text",...}\n{"type":"tool_use",...}'}
+            placeholder={placeholder}
             spellCheck={false}
             aria-describedby="paste-dialog-hint"
           />
@@ -156,9 +166,7 @@ export default function PasteDialog({ open, onClose, onLoad }) {
           {error ? (
             <div className="paste-dialog-error" role="alert">{error}</div>
           ) : (
-            <div className="paste-dialog-hint" id="paste-dialog-hint">
-              一行一个 JSON 事件，按 Ctrl/⌘ + Enter 也可加载。
-            </div>
+            <div className="paste-dialog-hint" id="paste-dialog-hint">{hint}</div>
           )}
         </div>
 

@@ -180,7 +180,7 @@ export default function RunSidebar({
             <Activity size={14} />
             <span>日志仅在本机浏览器解析</span>
           </div>
-          <div className="run-import-actions">
+          <div className="sidebar-import-actions">
             <button type="button" className="sidebar-upload" onClick={onPaste}>
               <ClipboardPaste size={16} />
               粘贴日志内容

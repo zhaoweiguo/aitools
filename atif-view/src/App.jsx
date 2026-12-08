@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ChartNoAxesCombined,
   CircleAlert,
+  ClipboardPaste,
   FileUp,
   History,
   House,
@@ -29,6 +30,7 @@ import ToolsView from "./components/ToolsView.jsx";
 import MetricsView from "./components/MetricsView.jsx";
 import SubagentsView from "./components/SubagentsView.jsx";
 import DropOverlay from "./components/DropOverlay.jsx";
+import PasteDialog from "../../shared/import/PasteDialog.jsx";
 
 const VIEW_DETAILS = {
   timeline: {
@@ -70,6 +72,7 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isDemo, setIsDemo] = useState(true);
   const [importing, setImporting] = useState(false);
+  const [pasteOpen, setPasteOpen] = useState(false);
   const fileInputRef = useRef(null);
   const dragDepth = useRef(0);
   const historySnapshot = useMemo(
@@ -175,6 +178,24 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [parseError]);
 
+  function applyAtifSource(text, fileName) {
+    const nextBundle = parseAtifText(text, fileName);
+    const firstStep =
+      nextBundle.primary.steps.find((step) => step.source !== "user")?.id ||
+      nextBundle.primary.steps[0]?.id ||
+      1;
+    setBundle(nextBundle);
+    setRawSource(text);
+    setTrajectory(nextBundle.primary);
+    setSelectedStepId(firstStep);
+    setView("timeline");
+    setQuery("");
+    setIsDemo(false);
+    setMobileSidebar(false);
+    setParseError("");
+    return nextBundle;
+  }
+
   async function importFile(file) {
     setImporting(true);
     try {
@@ -182,26 +203,17 @@ export default function App() {
         throw new Error("文件超过 100 MB，浏览器工作区可能无法稳定处理。");
       }
       const text = await file.text();
-      const nextBundle = parseAtifText(text, file.name);
-      const firstStep =
-        nextBundle.primary.steps.find((step) => step.source !== "user")?.id ||
-        nextBundle.primary.steps[0]?.id ||
-        1;
-      setBundle(nextBundle);
-      setRawSource(text);
-      setTrajectory(nextBundle.primary);
-      setSelectedStepId(firstStep);
-      setView("timeline");
-      setQuery("");
-      setIsDemo(false);
-      setMobileSidebar(false);
-      setParseError("");
+      applyAtifSource(text, file.name);
     } catch (error) {
       setParseError(error instanceof Error ? error.message : "无法读取这个文件。");
     } finally {
       setImporting(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
+  }
+
+  function importPastedContent(source, fileName) {
+    return applyAtifSource(source, fileName || "pasted.ATIF.json");
   }
 
   function loadDemo() {
@@ -242,6 +254,11 @@ export default function App() {
     fileInputRef.current?.click();
   }
 
+  function openPasteDialog() {
+    setMobileSidebar(false);
+    setPasteOpen(true);
+  }
+
   const ViewIcon = VIEW_DETAILS[view].icon;
 
   return (
@@ -264,6 +281,7 @@ export default function App() {
         onViewChange={selectView}
         onOpenTrajectory={openTrajectory}
         onImport={openFilePicker}
+        onPaste={openPasteDialog}
         onDemo={loadDemo}
         isDemo={isDemo}
         mobileOpen={mobileSidebar}
@@ -333,9 +351,19 @@ export default function App() {
             />
             <button
               type="button"
+              className="secondary-button paste-button"
+              onClick={openPasteDialog}
+              aria-label="粘贴轨迹内容"
+            >
+              <ClipboardPaste size={16} />
+              <span>粘贴内容</span>
+            </button>
+            <button
+              type="button"
               className="primary-button upload-button"
               onClick={openFilePicker}
               disabled={importing}
+              aria-label={importing ? "正在读取轨迹" : "打开轨迹"}
             >
               <FileUp size={16} />
               <span>{importing ? "读取中" : "打开轨迹"}</span>
@@ -427,6 +455,19 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <PasteDialog
+        open={pasteOpen}
+        onClose={() => setPasteOpen(false)}
+        onLoad={importPastedContent}
+        defaultFileName="pasted.ATIF.json"
+        title="粘贴轨迹内容"
+        contentLabel="轨迹内容"
+        placeholder={'{"schema_version":"ATIF-v1.8","trajectory_id":"traj_...","agent":{...},"steps":[...]}'}
+        hint="支持 ATIF JSON、JSONL 或多轨迹文件包，按 Ctrl/⌘ + Enter 也可加载。"
+        emptyMessage="请先粘贴 ATIF 轨迹内容。"
+        parseErrorMessage="无法解析粘贴的轨迹。"
+      />
 
       <HistoryDrawer
         open={history.open}

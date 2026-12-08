@@ -9,7 +9,7 @@ A collection of browser-local developer tools, published at
 |---|---|
 | `/` | Tool portal and index for future utilities |
 | `/entry/` | Directory alias of the tool portal |
-| `/atif-view/` | ATIF v1.x trajectory viewer |
+| `/atif-view/` | ATIF v1.x trajectory viewer with file upload and paste import |
 | `/run-view/` | `opencode run --format json` JSONL viewer with file upload and paste import |
 | `/json-view/` | JSON formatter, validator, and tolerant repair preview |
 | `/markdown-view/` | Markdown editor, YAML front matter, and live GFM preview |
