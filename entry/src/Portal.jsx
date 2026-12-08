@@ -8,6 +8,7 @@ import {
   LockKeyhole,
   Quote,
   Sparkles,
+  SquareTerminal,
   Waypoints,
   Wrench,
 } from "lucide-react";
@@ -26,8 +27,20 @@ const TOOLS = [
     tags: ["步骤时间线", "工具观察", "运行指标", "子代理"],
   },
   {
-    id: "json-view",
+    id: "run-view",
     number: "02",
+    title: "Run Lens",
+    category: "Stream intelligence",
+    description:
+      "读取 opencode run 的 JSONL 事件流，按消息聚合文本与工具调用，并保留逐行原始事件。",
+    href: "/run-view/",
+    icon: SquareTerminal,
+    tone: "blue",
+    tags: ["OpenCode", "JSONL 事件流", "工具调用", "Token 指标"],
+  },
+  {
+    id: "json-view",
+    number: "03",
     title: "JSON View",
     category: "Data formatting",
     description:
@@ -39,7 +52,7 @@ const TOOLS = [
   },
   {
     id: "markdown-view",
-    number: "03",
+    number: "04",
     title: "Markdown View",
     category: "Document preview",
     description:
@@ -51,7 +64,7 @@ const TOOLS = [
   },
   {
     id: "time-view",
-    number: "04",
+    number: "05",
     title: "Time View",
     category: "Date & calendar",
     description:
@@ -63,7 +76,7 @@ const TOOLS = [
   },
   {
     id: "escape-view",
-    number: "05",
+    number: "06",
     title: "Escape View",
     category: "String encoding",
     description:
@@ -101,6 +114,29 @@ function AtifPreview() {
         <span><small>STEPS</small>10</span>
         <span><small>TOOLS</small>9</span>
         <span><small>TOKENS</small>56.6k</span>
+      </div>
+    </div>
+  );
+}
+
+function RunPreview() {
+  return (
+    <div className="preview-stage run-preview" aria-hidden="true">
+      <div className="preview-topline">
+        <span className="window-dots"><i /><i /><i /></span>
+        <span>opencode-run.jsonl</span>
+        <span className="preview-streaming">STREAM</span>
+      </div>
+      <div className="run-preview-events">
+        <div><span>001</span><b className="step">STEP</b><code>step_start</code></div>
+        <div><span>002</span><b className="text">TEXT</b><code>检查入口与失败分支</code></div>
+        <div><span>003</span><b className="tool">TOOL</b><code>read · routes.ts</code></div>
+        <div><span>004</span><b className="finish">DONE</b><code>8421 in / 612 out</code></div>
+      </div>
+      <div className="run-preview-flow">
+        <span><small>EVENTS</small>15</span>
+        <span><small>STEPS</small>2</span>
+        <span><small>TOOLS</small>4</span>
       </div>
     </div>
   );
@@ -227,6 +263,7 @@ function ToolCard({ tool }) {
         <p>{tool.description}</p>
       </div>
       {tool.id === "atif-view" && <AtifPreview />}
+      {tool.id === "run-view" && <RunPreview />}
       {tool.id === "json-view" && <JsonPreview />}
       {tool.id === "markdown-view" && <MarkdownPreview />}
       {tool.id === "time-view" && <TimePreview />}

@@ -10,6 +10,7 @@ A collection of browser-local developer tools, published at
 | `/` | Tool portal and index for future utilities |
 | `/entry/` | Directory alias of the tool portal |
 | `/atif-view/` | ATIF v1.x trajectory viewer |
+| `/run-view/` | `opencode run --format json` JSONL event viewer |
 | `/json-view/` | JSON formatter, validator, and tolerant repair preview |
 | `/markdown-view/` | Markdown editor, YAML front matter, and live GFM preview |
 | `/time-view/` | Unix timestamp, Gregorian, and lunar calendar converter |
@@ -17,11 +18,18 @@ A collection of browser-local developer tools, published at
 All file parsing happens in the browser. Uploaded content is not sent to an
 application server.
 
+To create a log for Run Lens:
+
+```bash
+opencode run --format json "Explain this repository" > opencode-run.jsonl
+```
+
 ## Structure
 
 ```text
 entry/          Portal source
-atif-view/      Existing trajectory viewer
+atif-view/      ATIF trajectory viewer
+run-view/       OpenCode JSONL event viewer
 json-view/      JSON formatter
 markdown-view/  Markdown editor and live preview
 time-view/      Timestamp and calendar converter
@@ -29,7 +37,7 @@ public/         Shared static assets
 ```
 
 The portal is available from both `index.html` and `entry/index.html`. Vite
-builds all four HTML entries into `dist/`.
+builds every tool entry into `dist/`.
 
 ## Development
 
@@ -43,6 +51,7 @@ Local routes:
 - <http://localhost:5173/>
 - <http://localhost:5173/entry/>
 - <http://localhost:5173/atif-view/>
+- <http://localhost:5173/run-view/>
 - <http://localhost:5173/json-view/>
 - <http://localhost:5173/markdown-view/>
 - <http://localhost:5173/time-view/>
