@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChartNoAxesCombined,
   CircleAlert,
+  ClipboardPaste,
   FileUp,
   History,
   Menu,
@@ -24,6 +25,7 @@ import RunTimeline from "./components/RunTimeline.jsx";
 import RunEvents from "./components/RunEvents.jsx";
 import RunTools from "./components/RunTools.jsx";
 import RunMetrics from "./components/RunMetrics.jsx";
+import PasteDialog from "./components/PasteDialog.jsx";
 
 const VIEW_DETAILS = {
   timeline: {
@@ -68,6 +70,7 @@ export default function RunApp() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isDemo, setIsDemo] = useState(true);
   const [importing, setImporting] = useState(false);
+  const [pasteOpen, setPasteOpen] = useState(false);
   const fileInputRef = useRef(null);
   const dragDepth = useRef(0);
   const historySnapshot = useMemo(
@@ -152,6 +155,19 @@ export default function RunApp() {
     return () => window.clearTimeout(timeout);
   }, [parseError]);
 
+  function applyRunSource(text, fileName) {
+    const nextRun = parseRunJsonl(text, fileName);
+    setRun(nextRun);
+    setRawSource(text);
+    setSelectedStepId(firstSelectableStep(nextRun));
+    setView("timeline");
+    setQuery("");
+    setIsDemo(false);
+    setMobileSidebar(false);
+    setParseError("");
+    return nextRun;
+  }
+
   async function importFile(file) {
     setImporting(true);
     try {
@@ -159,21 +175,17 @@ export default function RunApp() {
         throw new Error("文件超过 100 MB，浏览器工作区可能无法稳定处理。");
       }
       const text = await file.text();
-      const nextRun = parseRunJsonl(text, file.name);
-      setRun(nextRun);
-      setRawSource(text);
-      setSelectedStepId(firstSelectableStep(nextRun));
-      setView("timeline");
-      setQuery("");
-      setIsDemo(false);
-      setMobileSidebar(false);
-      setParseError("");
+      applyRunSource(text, file.name);
     } catch (error) {
       setParseError(error instanceof Error ? error.message : "无法读取这个文件。");
     } finally {
       setImporting(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
+  }
+
+  function importPastedContent(source, fileName) {
+    return applyRunSource(source, fileName || "pasted-opencode-run.jsonl");
   }
 
   function showDemo() {
@@ -207,6 +219,11 @@ export default function RunApp() {
     fileInputRef.current?.click();
   }
 
+  function openPasteDialog() {
+    setMobileSidebar(false);
+    setPasteOpen(true);
+  }
+
   const ViewIcon = VIEW_DETAILS[view].icon;
 
   return (
@@ -227,6 +244,7 @@ export default function RunApp() {
         view={view}
         onViewChange={selectView}
         onImport={openFilePicker}
+        onPaste={openPasteDialog}
         onDemo={loadDemo}
         isDemo={isDemo}
         mobileOpen={mobileSidebar}
@@ -290,6 +308,15 @@ export default function RunApp() {
               saveState={history.saveState}
               onClick={() => history.setOpen(true)}
             />
+            <button
+              type="button"
+              className="secondary-button paste-button"
+              onClick={openPasteDialog}
+              aria-label="粘贴日志内容"
+            >
+              <ClipboardPaste size={16} />
+              <span>粘贴内容</span>
+            </button>
             <button
               type="button"
               className="primary-button upload-button"
@@ -359,6 +386,12 @@ export default function RunApp() {
           <button type="button" onClick={openFilePicker}>打开我的日志</button>
         </div>
       )}
+
+      <PasteDialog
+        open={pasteOpen}
+        onClose={() => setPasteOpen(false)}
+        onLoad={importPastedContent}
+      />
 
       <HistoryDrawer
         open={history.open}

@@ -2,6 +2,7 @@ import {
   Activity,
   ChartNoAxesCombined,
   CircleDot,
+  ClipboardPaste,
   FileJson2,
   History,
   RadioTower,
@@ -28,6 +29,7 @@ export default function RunSidebar({
   view,
   onViewChange,
   onImport,
+  onPaste,
   onDemo,
   isDemo,
   mobileOpen,
@@ -178,10 +180,16 @@ export default function RunSidebar({
             <Activity size={14} />
             <span>日志仅在本机浏览器解析</span>
           </div>
-          <button type="button" className="sidebar-upload" onClick={onImport}>
-            <Upload size={16} />
-            打开另一份 JSONL
-          </button>
+          <div className="run-import-actions">
+            <button type="button" className="sidebar-upload" onClick={onPaste}>
+              <ClipboardPaste size={16} />
+              粘贴日志内容
+            </button>
+            <button type="button" className="sidebar-upload" onClick={onImport}>
+              <Upload size={16} />
+              打开 JSONL 文件
+            </button>
+          </div>
         </div>
       </aside>
     </>

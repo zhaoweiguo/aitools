@@ -130,6 +130,213 @@
   background: var(--run-accent-dim);
 }
 
+.run-import-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.run-import-actions .sidebar-upload:first-child {
+  color: var(--run-accent);
+  border-color: #294650;
+}
+
+.paste-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 9, 13, 0.78);
+  backdrop-filter: blur(5px);
+  z-index: 110;
+}
+
+.paste-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: min(760px, calc(100vh - 48px));
+  overflow: hidden;
+  background: #111920;
+  border: 1px solid #304451;
+  border-radius: 8px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.48);
+}
+
+.paste-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.paste-dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--run-accent);
+  background: var(--run-accent-dim);
+  border: 1px solid #294b58;
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+
+.paste-dialog-header > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+
+.paste-dialog-header .eyebrow {
+  margin-bottom: 2px;
+}
+
+.paste-dialog-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.paste-dialog-body {
+  min-height: 0;
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+.paste-file-name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.paste-file-input {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 9px;
+  color: var(--faint);
+  background: #0d141a;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.paste-file-input:focus-within {
+  border-color: #45616d;
+}
+
+.paste-file-input input {
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.paste-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.paste-clipboard-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  color: var(--run-accent);
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 8px;
+}
+
+.paste-clipboard-button:hover {
+  background: var(--run-accent-dim);
+}
+
+.paste-clipboard-button:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+
+.paste-editor {
+  display: block;
+  width: 100%;
+  min-height: 330px;
+  max-height: 52vh;
+  padding: 12px;
+  color: #bfd0da;
+  background: #0a1117;
+  border: 1px solid #26353f;
+  border-radius: 5px;
+  outline: 0;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.paste-editor:focus {
+  border-color: #4b6b79;
+  box-shadow: 0 0 0 2px rgba(120, 198, 217, 0.08);
+}
+
+.paste-editor::placeholder {
+  color: #4e5d68;
+}
+
+.paste-dialog-hint,
+.paste-dialog-error {
+  min-height: 18px;
+  margin-top: 7px;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.paste-dialog-hint {
+  color: var(--faint);
+}
+
+.paste-dialog-error {
+  color: #f29aa0;
+}
+
+.paste-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #0e151b;
+  border-top: 1px solid var(--border-soft);
+}
+
+.spin {
+  animation: run-spin 800ms linear infinite;
+}
+
+@keyframes run-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .run-node-error {
   color: var(--red);
   background: #2a1b21;
@@ -736,6 +943,42 @@
 }
 
 @media (max-width: 700px) {
+  .paste-button {
+    width: 34px;
+    padding: 0;
+    flex: 0 0 auto;
+  }
+
+  .paste-button span {
+    display: none;
+  }
+
+  .paste-dialog-backdrop {
+    padding: 10px;
+  }
+
+  .paste-dialog {
+    max-height: calc(100vh - 20px);
+  }
+
+  .paste-dialog-header {
+    padding: 13px;
+  }
+
+  .paste-dialog-body {
+    padding: 13px;
+  }
+
+  .paste-editor {
+    min-height: 280px;
+    max-height: 48vh;
+    font-size: 9px;
+  }
+
+  .paste-dialog-footer {
+    padding: 10px 13px;
+  }
+
   .run-events-panel {
     padding: 12px;
   }
