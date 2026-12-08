@@ -103,6 +103,20 @@ test("sorts, trims, filters, and formats history metadata", () => {
   ];
   assert.deepEqual(sortHistoryRecords(records).map((item) => item.id), ["new", "mid", "old"]);
   assert.deepEqual(historyOverflow(records, 2).map((item) => item.id), ["old"]);
+
+  const createdLater = {
+    ...record("created-later", "json-view", 200, "Later"),
+    createdAt: 500,
+  };
+  const clickedEarlier = {
+    ...record("clicked-earlier", "json-view", 900, "Earlier"),
+    createdAt: 100,
+  };
+  assert.deepEqual(
+    sortHistoryRecords([clickedEarlier, createdLater]).map((item) => item.id),
+    ["created-later", "clicked-earlier"],
+  );
+
   assert.deepEqual(filterHistoryRecords(records, "api").map((item) => item.id), ["new"]);
   assert.equal(formatHistoryTime(299_000, 300_000), "刚刚");
   assert.equal(formatHistoryTime(180_000, 300_000), "2 分钟前");

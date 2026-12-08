@@ -99,7 +99,7 @@ export default function HistorySidebar({
                   {record.id === currentId && <i>当前</i>}
                 </span>
                 <small>{record.summary}</small>
-                <time>{formatHistoryTime(record.updatedAt)}</time>
+                <time>{formatHistoryTime(record.createdAt ?? record.updatedAt)}</time>
               </button>
               <button
                 type="button"

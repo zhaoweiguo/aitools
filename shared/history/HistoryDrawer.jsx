@@ -150,7 +150,9 @@ export default function HistoryDrawer({
                         {record.id === currentId && <span className="history-current">当前</span>}
                       </span>
                       {record.summary && <span className="history-summary">{record.summary}</span>}
-                      <span className="history-time">{formatHistoryTime(record.updatedAt)}</span>
+                      <span className="history-time">
+                        {formatHistoryTime(record.createdAt ?? record.updatedAt)}
+                      </span>
                     </button>
                     <button
                       type="button"

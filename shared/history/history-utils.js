@@ -4,7 +4,12 @@ export function makeHistoryId() {
 }
 
 export function sortHistoryRecords(records) {
-  return [...records].sort((a, b) => b.updatedAt - a.updatedAt);
+  const timestamp = (record) => Number(record.createdAt ?? record.updatedAt ?? 0);
+  return [...records].sort((a, b) => {
+    const createdDifference = timestamp(b) - timestamp(a);
+    if (createdDifference) return createdDifference;
+    return Number(b.updatedAt ?? 0) - Number(a.updatedAt ?? 0);
+  });
 }
 
 export function historyOverflow(records, limit = 30) {

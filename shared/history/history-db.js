@@ -1,3 +1,5 @@
+import { sortHistoryRecords } from "./history-utils.js";
+
 const DEFAULT_DB_NAME = "aitools-history";
 const STORE_NAME = "records";
 const DB_VERSION = 1;
@@ -81,7 +83,7 @@ export function createHistoryStore(options = {}) {
     const request = transaction.objectStore(STORE_NAME).index("toolId").getAll(toolId);
     const records = await requestResult(request);
     await transactionDone(transaction);
-    return [...records].sort((a, b) => b.updatedAt - a.updatedAt);
+    return sortHistoryRecords(records);
   }
 
   async function remove(id) {
