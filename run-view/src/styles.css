@@ -35,7 +35,7 @@
 }
 
 .run-sidebar .brand-copy strong {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.35;
   white-space: normal;
 }
@@ -83,7 +83,7 @@
   padding-top: 8px;
   color: var(--red);
   border-top: 1px solid #34252a;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .run-event-mix-section {
@@ -107,13 +107,13 @@
   gap: 6px;
   padding: 4px 1px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .run-event-mix strong {
   color: var(--text-soft);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -156,7 +156,7 @@
 .run-tool-duration {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   flex: 0 0 auto;
 }
 
@@ -178,7 +178,7 @@
   background: #28191e;
   border: 1px solid #4a292f;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
   white-space: pre-wrap;
 }
@@ -204,7 +204,7 @@
   border: 1px solid #413321;
   border-radius: 4px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-retry-list span {
@@ -266,7 +266,7 @@
 .run-event-line {
   color: #46545f;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-event-type {
@@ -280,7 +280,7 @@
   background: #18212a;
   border-radius: 3px;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -295,7 +295,7 @@
 .run-event-preview {
   overflow: hidden;
   color: #c0ccd5;
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -305,7 +305,7 @@
   overflow: hidden;
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -317,7 +317,7 @@
   gap: 4px;
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-event-detail {
@@ -343,7 +343,7 @@
 
 .run-event-grid span {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-event-grid strong {
@@ -351,7 +351,7 @@
   margin-top: 2px;
   color: var(--text-soft);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -363,7 +363,7 @@
   gap: 5px;
   margin-bottom: 5px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-raw-heading button {
@@ -395,7 +395,7 @@
   border: 1px solid #202b34;
   border-radius: 4px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -413,7 +413,7 @@
   border: 1px solid var(--border);
   border-radius: 5px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .run-load-more:hover {
@@ -424,7 +424,7 @@
 .run-load-more span {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-events-footnote {
@@ -436,7 +436,7 @@
   color: var(--faint);
   border-top: 1px solid #1e2831;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-events-footnote svg:nth-of-type(2) {
@@ -451,7 +451,7 @@
   padding-top: 11px;
   color: var(--muted);
   border-top: 1px solid #1e2831;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -527,7 +527,7 @@
 
 .run-token-legend span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-token-legend strong {
@@ -552,14 +552,14 @@
   justify-content: space-between;
   gap: 8px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-cache-row > div:first-child strong,
 .run-cache-row > strong {
   color: var(--text-soft);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -616,7 +616,7 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .run-event-legend i {
@@ -628,7 +628,7 @@
 .run-event-legend strong {
   color: var(--text-soft);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -651,7 +651,7 @@
   border: 0;
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   text-align: left;
 }
 
@@ -675,7 +675,7 @@
 
 .run-step-bars strong {
   color: var(--text-soft);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
   text-align: right;
 }
@@ -707,7 +707,7 @@
 .drop-overlay .drop-card p {
   margin: 0 0 18px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .drop-overlay .drop-card button {
@@ -718,7 +718,7 @@
   border: 1px solid var(--run-accent);
   border-radius: 5px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -762,7 +762,7 @@
   }
 
   .run-event-preview {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .run-event-detail {

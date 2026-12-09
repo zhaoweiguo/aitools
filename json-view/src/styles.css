@@ -1,22 +1,22 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap");
 
 :root {
-  color-scheme: dark;
-  --bg: #0a0f14;
-  --panel: #111920;
-  --panel-raised: #151f27;
-  --line: #25323c;
-  --line-soft: #1b2630;
-  --text: #edf2f4;
-  --soft: #b5c1c9;
-  --muted: #75838e;
-  --faint: #4f5d67;
-  --mint: #69dfbb;
-  --mint-dim: #193a32;
-  --amber: #f0b45d;
-  --red: #ef858b;
-  --blue: #7db3ff;
-  --violet: #c0a2ff;
+  color-scheme: light;
+  --bg: #f1f5f3;
+  --panel: #ffffff;
+  --panel-raised: #f7faf9;
+  --line: #d4dfdc;
+  --line-soft: #e2e9e7;
+  --text: #172522;
+  --soft: #40524d;
+  --muted: #61746e;
+  --faint: #778a84;
+  --mint: #14795f;
+  --mint-dim: #dff2eb;
+  --amber: #96600e;
+  --red: #b33f49;
+  --blue: #275f9b;
+  --violet: #7652a3;
   --font: "Manrope", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: "DM Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 }
@@ -154,7 +154,7 @@ textarea:focus-visible {
   margin-top: 2px;
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -168,7 +168,7 @@ textarea:focus-visible {
 .back-link {
   gap: 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   transition: color 120ms ease;
 }
 
@@ -184,7 +184,7 @@ textarea:focus-visible {
   gap: 5px;
   color: var(--mint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .json-primary-button {
@@ -196,7 +196,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -220,7 +220,7 @@ textarea:focus-visible {
 .json-eyebrow {
   color: var(--amber);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.13em;
 }
 
@@ -234,7 +234,7 @@ textarea:focus-visible {
 .json-title-row p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .json-title-controls {
@@ -266,7 +266,7 @@ textarea:focus-visible {
   border: 1px solid #49371f;
   border-radius: 5px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -280,7 +280,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -314,7 +314,7 @@ textarea:focus-visible {
   gap: 7px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .source-file svg {
@@ -330,7 +330,7 @@ textarea:focus-visible {
 
 .source-file small {
   color: var(--faint);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .json-toolbar-actions {
@@ -349,7 +349,7 @@ textarea:focus-visible {
   border: 1px solid transparent;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .json-toolbar-actions button:hover:not(:disabled) {
@@ -404,19 +404,19 @@ textarea:focus-visible {
 .pane-label {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.1em;
 }
 
 .pane-heading strong {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .pane-counter {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .source-pane textarea {
@@ -429,7 +429,7 @@ textarea:focus-visible {
   border: 0;
   outline: 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.8;
   tab-size: 2;
   white-space: pre;
@@ -450,7 +450,7 @@ textarea:focus-visible {
   background: #10181f;
   border-top: 1px solid var(--line-soft);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .result-stats {
@@ -468,7 +468,7 @@ textarea:focus-visible {
   border: 1px solid var(--line);
   border-radius: 3px;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .output-heading-actions {
@@ -488,7 +488,7 @@ textarea:focus-visible {
   border-radius: 3px;
   cursor: pointer;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .fold-all-button:hover {
@@ -554,26 +554,26 @@ textarea:focus-visible {
 
 .repair-warning strong {
   color: #f0d3a7;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .repair-warning p {
   margin: 3px 0 2px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
 .repair-warning code {
   color: var(--amber);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .repair-warning span {
   margin-top: 3px;
   color: #8f7a5b;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .repair-warning button {
@@ -584,7 +584,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -599,7 +599,7 @@ textarea:focus-visible {
   min-width: max-content;
   padding: 13px 0 22px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.8;
   opacity: 1;
   transition: opacity 100ms ease;
@@ -624,7 +624,7 @@ textarea:focus-visible {
   padding-right: 10px;
   color: #38454f;
   border-right: 1px solid #17222a;
-  font-size: 8px;
+  font-size: 13px;
   text-align: right;
   user-select: none;
 }
@@ -698,7 +698,7 @@ textarea:focus-visible {
   background: #241519;
   border: 1px solid #533038;
   border-radius: 5px;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .jsonl-summary-warning svg {
@@ -733,7 +733,7 @@ textarea:focus-visible {
   background: #131d25;
   border-bottom: 1px solid #1d2932;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .jsonl-record-status {
@@ -761,7 +761,7 @@ textarea:focus-visible {
   padding: 9px 10px;
   color: #bcc8d0;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -775,14 +775,14 @@ textarea:focus-visible {
   color: #e3a4a9;
   background: #211418;
   border-top: 1px solid #43272d;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .jsonl-record-error span,
 .jsonl-record-error small {
   color: #9d6f74;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .jsonl-limit-note {
@@ -792,7 +792,7 @@ textarea:focus-visible {
   border: 1px dashed #2c3943;
   border-radius: 5px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -828,7 +828,7 @@ textarea:focus-visible {
 .json-empty-state p {
   margin: 5px 0 0;
   color: var(--faint);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .json-error-state {
@@ -858,20 +858,20 @@ textarea:focus-visible {
 
 .json-error-state strong {
   color: #efc1c4;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .json-error-state p {
   margin: 3px 0 5px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
 .json-error-state code {
   color: var(--red);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .json-bottom-row {
@@ -894,7 +894,7 @@ textarea:focus-visible {
 .json-stat span {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.07em;
 }
 
@@ -910,7 +910,7 @@ textarea:focus-visible {
   justify-content: flex-end;
   gap: 6px;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .json-tip svg {
@@ -950,7 +950,7 @@ textarea:focus-visible {
 .json-drop-overlay span {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .json-toast {
@@ -966,7 +966,7 @@ textarea:focus-visible {
   border: 1px solid #315044;
   border-radius: 5px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
-  font-size: 9px;
+  font-size: 12px;
   z-index: 110;
 }
 
@@ -1095,7 +1095,7 @@ textarea:focus-visible {
   }
 
   .source-pane textarea {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .json-bottom-row {

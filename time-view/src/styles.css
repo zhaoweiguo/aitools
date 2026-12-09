@@ -1,22 +1,22 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap");
 
 :root {
-  color-scheme: dark;
-  --time-bg: #090f14;
-  --time-panel: #111a21;
-  --time-panel-raised: #152029;
-  --time-line: #26343e;
-  --time-line-soft: #1b2730;
-  --time-text: #eef2f4;
-  --time-soft: #b7c2c9;
-  --time-muted: #77858f;
-  --time-faint: #4f5d67;
-  --time-violet: #b49afa;
-  --time-violet-dim: #29233d;
-  --time-mint: #69dfbb;
-  --time-amber: #efb45d;
-  --time-red: #ef858b;
-  --time-blue: #74b5ed;
+  color-scheme: light;
+  --time-bg: #f1f5f3;
+  --time-panel: #ffffff;
+  --time-panel-raised: #f7faf9;
+  --time-line: #d4dfdc;
+  --time-line-soft: #e2e9e7;
+  --time-text: #172522;
+  --time-soft: #40524d;
+  --time-muted: #61746e;
+  --time-faint: #778a84;
+  --time-violet: #704b9c;
+  --time-violet-dim: #eee8f7;
+  --time-mint: #14795f;
+  --time-amber: #96600e;
+  --time-red: #b33f49;
+  --time-blue: #28638f;
   --time-font: "Manrope", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --time-mono: "DM Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 }
@@ -145,7 +145,7 @@ select:focus-visible {
   margin-top: 2px;
   color: var(--time-faint);
   font-family: var(--time-mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -159,7 +159,7 @@ select:focus-visible {
 .time-back-link {
   gap: 5px;
   color: var(--time-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .time-back-link:hover {
@@ -174,7 +174,7 @@ select:focus-visible {
   gap: 5px;
   color: var(--time-mint);
   font-family: var(--time-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .time-zone-chip {
@@ -184,7 +184,7 @@ select:focus-visible {
   border: 1px solid var(--time-line-soft);
   border-radius: 3px;
   font-family: var(--time-mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .time-main {
@@ -205,7 +205,7 @@ select:focus-visible {
 .time-section-label {
   color: var(--time-violet);
   font-family: var(--time-mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.13em;
 }
 
@@ -219,7 +219,7 @@ select:focus-visible {
 .time-title-row p {
   margin: 0;
   color: var(--time-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .time-title-meta {
@@ -228,7 +228,7 @@ select:focus-visible {
   gap: 7px;
   color: var(--time-muted);
   font-family: var(--time-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .live-dot {
@@ -294,7 +294,7 @@ select:focus-visible {
   gap: 7px;
   margin-top: 9px;
   color: var(--time-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .now-subline i {
@@ -334,7 +334,7 @@ select:focus-visible {
 .now-value-row small {
   color: var(--time-faint);
   font-family: var(--time-mono);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.08em;
 }
 
@@ -375,12 +375,12 @@ select:focus-visible {
   padding-top: 11px;
   color: var(--time-violet);
   border-top: 1px solid var(--time-line-soft);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .now-lunar small {
   color: var(--time-faint);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .time-converter-grid {
@@ -427,7 +427,7 @@ select:focus-visible {
   border: 1px solid transparent;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .time-text-button:hover {
@@ -463,7 +463,7 @@ select:focus-visible {
   border: 0;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .timestamp-zone-switch button.active,
@@ -487,7 +487,7 @@ select:focus-visible {
 
 .time-field > span {
   color: var(--time-muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .time-field input,
@@ -502,7 +502,7 @@ select:focus-visible {
   border-radius: 4px;
   outline: 0;
   font-family: var(--time-mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .time-field input:focus,
@@ -551,7 +551,7 @@ select:focus-visible {
 .conversion-row small {
   color: var(--time-faint);
   font-family: var(--time-mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .conversion-row code {
@@ -559,19 +559,19 @@ select:focus-visible {
   overflow: hidden;
   color: var(--time-soft);
   font-family: var(--time-mono);
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .datetime-results .conversion-row code {
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .timestamp-detected {
   color: var(--time-faint);
   font-family: var(--time-mono);
-  font-size: 7px;
+  font-size: 13px;
   text-align: right;
 }
 
@@ -582,7 +582,7 @@ select:focus-visible {
   background: #221417;
   border: 1px solid #4f2b31;
   border-radius: 4px;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .calendar-panel {
@@ -609,7 +609,7 @@ select:focus-visible {
   border: 0;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .calendar-tabs button.active {
@@ -646,7 +646,7 @@ select:focus-visible {
   border: 1px solid var(--time-line);
   border-radius: 3px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .calendar-sync-button:hover {
@@ -671,7 +671,7 @@ select:focus-visible {
   align-items: center;
   gap: 6px;
   color: var(--time-soft);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .lunar-leap-toggle input {
@@ -683,7 +683,7 @@ select:focus-visible {
 .lunar-leap-toggle small {
   margin-left: auto;
   color: var(--time-faint);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .lunar-leap-toggle.disabled {
@@ -746,7 +746,7 @@ select:focus-visible {
   background: #0f171d;
   border: 1px solid #26323b;
   border-radius: 3px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .calendar-raw {
@@ -762,7 +762,7 @@ select:focus-visible {
   background: #0b1218;
   border-radius: 3px;
   font-family: var(--time-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .calendar-raw .time-copy-button {
@@ -778,7 +778,7 @@ select:focus-visible {
   padding-top: 10px;
   color: var(--time-faint);
   border-top: 1px solid var(--time-line-soft);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .calendar-footnote svg {
@@ -793,7 +793,7 @@ select:focus-visible {
   padding: 10px 2px;
   color: var(--time-faint);
   border-top: 1px solid var(--time-line-soft);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .time-info-strip > div {
@@ -861,7 +861,7 @@ select:focus-visible {
   }
 
   .now-value-row code {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .time-input-grid,

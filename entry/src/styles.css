@@ -1,21 +1,21 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap");
 
 :root {
-  color-scheme: dark;
-  --bg: #0a0f14;
-  --panel: #111820;
-  --panel-raised: #151f28;
-  --line: #25313b;
-  --line-soft: #1b252e;
-  --text: #eef3f5;
-  --soft: #aab7c1;
-  --muted: #71808c;
-  --faint: #4d5b66;
-  --mint: #67dfbb;
-  --mint-dim: #193a32;
-  --amber: #f1b65e;
-  --amber-dim: #3c2e1d;
-  --blue: #6da8ff;
+  color-scheme: light;
+  --bg: #f1f5f3;
+  --panel: #ffffff;
+  --panel-raised: #f7faf9;
+  --line: #d4dfdc;
+  --line-soft: #e2e9e7;
+  --text: #172522;
+  --soft: #40524d;
+  --muted: #61746e;
+  --faint: #778a84;
+  --mint: #14795f;
+  --mint-dim: #dff2eb;
+  --amber: #96600e;
+  --amber-dim: #faefd8;
+  --blue: #275f9b;
   --font: "Manrope", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: "DM Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 }
@@ -156,7 +156,7 @@ textarea:focus-visible {
   margin-top: 3px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -167,7 +167,7 @@ textarea:focus-visible {
   gap: 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .portal-status > i {
@@ -204,7 +204,7 @@ textarea:focus-visible {
   margin-bottom: 13px;
   color: var(--mint);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.14em;
 }
 
@@ -253,14 +253,14 @@ textarea:focus-visible {
 
 .portal-security strong {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .portal-security small {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .portal-tools {
@@ -318,7 +318,7 @@ textarea:focus-visible {
 .tool-index {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .tool-icon-large {
@@ -361,7 +361,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 5px;
   color: var(--soft);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -392,7 +392,7 @@ textarea:focus-visible {
 .tool-category {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -408,7 +408,7 @@ textarea:focus-visible {
   min-height: 48px;
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -430,7 +430,7 @@ textarea:focus-visible {
   background: #10181f;
   border-bottom: 1px solid #1f2a33;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .window-dots {
@@ -455,7 +455,7 @@ textarea:focus-visible {
   color: var(--mint);
   background: var(--mint-dim);
   border-radius: 2px;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .preview-flow {
@@ -475,7 +475,7 @@ textarea:focus-visible {
   border: 1px solid #315848;
   border-radius: 50%;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .preview-step.user {
@@ -519,13 +519,13 @@ textarea:focus-visible {
   flex: 1;
   color: var(--soft);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .preview-tool span {
   color: var(--mint);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .preview-metrics {
@@ -545,13 +545,13 @@ textarea:focus-visible {
   padding: 7px 8px;
   background: #0f171e;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .preview-metrics small {
   margin-bottom: 2px;
   color: var(--faint);
-  font-size: 6px;
+  font-size: 13px;
 }
 
 .run-preview .preview-streaming {
@@ -559,7 +559,7 @@ textarea:focus-visible {
   color: var(--blue);
   background: #172b3c;
   border-radius: 2px;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .run-preview-events {
@@ -586,7 +586,7 @@ textarea:focus-visible {
 .run-preview-events > div > span {
   color: #43525e;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .run-preview-events b {
@@ -596,7 +596,7 @@ textarea:focus-visible {
   background: var(--mint-dim);
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 6px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -608,7 +608,7 @@ textarea:focus-visible {
   overflow: hidden;
   color: var(--soft);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -631,13 +631,13 @@ textarea:focus-visible {
   background: #101920;
   color: var(--text-soft);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .run-preview-flow small {
   margin-bottom: 2px;
   color: var(--faint);
-  font-size: 6px;
+  font-size: 13px;
 }
 
 .json-preview pre {
@@ -647,7 +647,7 @@ textarea:focus-visible {
   overflow: hidden;
   color: var(--soft);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.85;
 }
 
@@ -676,7 +676,7 @@ textarea:focus-visible {
   color: var(--muted);
   border-top: 1px solid #1d2831;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .json-checks span {
@@ -697,7 +697,7 @@ textarea:focus-visible {
   color: var(--blue);
   background: #172b3c;
   border-radius: 2px;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .markdown-mini-page {
@@ -712,7 +712,7 @@ textarea:focus-visible {
 .md-preview-kicker {
   color: #82909a;
   font-family: var(--mono);
-  font-size: 6px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 
@@ -726,7 +726,7 @@ textarea:focus-visible {
 .markdown-mini-page > p {
   margin: 4px 0 7px;
   color: #66747d;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -748,7 +748,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 5px;
   color: #46545d;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .md-preview-list i {
@@ -765,7 +765,7 @@ textarea:focus-visible {
   background: #142028;
   border-radius: 3px;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .markdown-mini-page code b {
@@ -788,7 +788,7 @@ textarea:focus-visible {
 .mini-time-main > span {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .mini-time-main > strong {
@@ -803,7 +803,7 @@ textarea:focus-visible {
 .mini-time-main > small {
   margin-top: 4px;
   color: #a792ec;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .mini-time-values {
@@ -828,7 +828,7 @@ textarea:focus-visible {
 .mini-time-values small {
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 6px;
+  font-size: 13px;
 }
 
 .mini-time-values code {
@@ -836,7 +836,7 @@ textarea:focus-visible {
   margin-top: 2px;
   color: var(--soft);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
 }
 
@@ -845,7 +845,7 @@ textarea:focus-visible {
   color: #ff9a84;
   background: #351f1b;
   border-radius: 2px;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .mini-escape-flow {
@@ -883,7 +883,7 @@ textarea:focus-visible {
   margin-bottom: 6px;
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 6px;
+  font-size: 13px;
 }
 
 .mini-escape-output small {
@@ -895,7 +895,7 @@ textarea:focus-visible {
   overflow: hidden;
   color: var(--soft);
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
   line-height: 1.7;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -915,7 +915,7 @@ textarea:focus-visible {
   background: #151015;
   border: 1px solid #2a222a;
   border-radius: 4px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .escape-preview-note svg {
@@ -936,7 +936,7 @@ textarea:focus-visible {
   border: 1px solid #202b34;
   border-radius: 3px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .portal-footnote {
@@ -949,7 +949,7 @@ textarea:focus-visible {
   color: var(--faint);
   border-top: 1px solid var(--line-soft);
   border-bottom: 1px solid var(--line-soft);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .portal-footnote > div {
@@ -960,7 +960,7 @@ textarea:focus-visible {
 
 .portal-footnote code {
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .portal-footer {
@@ -971,7 +971,7 @@ textarea:focus-visible {
   padding: 27px 0 35px;
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 @media (min-width: 1051px) {

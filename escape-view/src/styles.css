@@ -1,22 +1,22 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap");
 
 :root {
-  color-scheme: dark;
-  --escape-bg: #0d0d12;
-  --escape-panel: #15131a;
-  --escape-raised: #1a171f;
-  --escape-line: #332b37;
-  --escape-line-soft: #251f29;
-  --escape-text: #f3eff2;
-  --escape-soft: #c7bcc3;
-  --escape-muted: #8f808a;
-  --escape-faint: #665963;
-  --escape-coral: #ff8a72;
-  --escape-coral-dim: #3b211e;
-  --escape-mint: #72dfbd;
-  --escape-mint-dim: #17352e;
-  --escape-amber: #eab263;
-  --escape-red: #f07f86;
+  color-scheme: light;
+  --escape-bg: #f4f3f2;
+  --escape-panel: #ffffff;
+  --escape-raised: #faf8f7;
+  --escape-line: #dfd8d5;
+  --escape-line-soft: #ebe5e2;
+  --escape-text: #29211f;
+  --escape-soft: #574844;
+  --escape-muted: #75645f;
+  --escape-faint: #8d7d77;
+  --escape-coral: #a74634;
+  --escape-coral-dim: #fae8e3;
+  --escape-mint: #14795f;
+  --escape-mint-dim: #dff2eb;
+  --escape-amber: #96600e;
+  --escape-red: #b33f49;
   --escape-font: "Manrope", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
   --escape-mono: "DM Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 }
@@ -155,7 +155,7 @@ textarea:focus-visible {
   margin-top: 2px;
   color: var(--escape-faint);
   font-family: var(--escape-mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -169,7 +169,7 @@ textarea:focus-visible {
 .escape-back-link {
   gap: 5px;
   color: var(--escape-muted);
-  font-size: 10px;
+  font-size: 12px;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -187,7 +187,7 @@ textarea:focus-visible {
   gap: 5px;
   color: var(--escape-mint);
   font-family: var(--escape-mono);
-  font-size: 8px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -200,7 +200,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -226,7 +226,7 @@ textarea:focus-visible {
 .escape-eyebrow {
   color: var(--escape-coral);
   font-family: var(--escape-mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.13em;
 }
 
@@ -240,7 +240,7 @@ textarea:focus-visible {
 .escape-title-row p {
   margin: 0;
   color: var(--escape-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .escape-mode-controls {
@@ -267,7 +267,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -306,7 +306,7 @@ textarea:focus-visible {
   gap: 7px;
   min-width: 0;
   color: var(--escape-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .escape-flow-label svg {
@@ -340,7 +340,7 @@ textarea:focus-visible {
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .escape-toolbar-actions button:hover:not(:disabled) {
@@ -395,19 +395,19 @@ textarea:focus-visible {
 .escape-pane-label {
   color: var(--escape-coral);
   font-family: var(--escape-mono);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 
 .escape-pane-heading strong {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .escape-pane-counter {
   color: var(--escape-faint);
   font-family: var(--escape-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .escape-input-pane textarea {
@@ -471,12 +471,12 @@ textarea:focus-visible {
 
 .escape-empty strong {
   color: var(--escape-soft);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .escape-empty p {
   margin: 5px 0 0;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .escape-error {
@@ -498,14 +498,14 @@ textarea:focus-visible {
 }
 
 .escape-error strong {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .escape-error p {
   margin: 4px 0 0;
   color: #b98d92;
   font-family: var(--escape-mono);
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -520,7 +520,7 @@ textarea:focus-visible {
   border: 1px solid var(--escape-line);
   border-radius: 10px;
   font-family: var(--escape-mono);
-  font-size: 7px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -554,7 +554,7 @@ textarea:focus-visible {
   background: #111016;
   border-top: 1px solid var(--escape-line-soft);
   font-family: var(--escape-mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .escape-info-strip {
@@ -568,7 +568,7 @@ textarea:focus-visible {
   background: #131117;
   border: 1px solid var(--escape-line-soft);
   border-radius: 5px;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .escape-info-strip > div {
@@ -596,7 +596,7 @@ textarea:focus-visible {
   border: 1px solid #493842;
   border-radius: 5px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
-  font-size: 9px;
+  font-size: 12px;
   z-index: 120;
 }
 
@@ -707,7 +707,7 @@ textarea:focus-visible {
   .escape-input-pane textarea,
   .escape-output {
     padding: 14px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .escape-info-strip {

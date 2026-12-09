@@ -1,0 +1,968 @@
+/*
+ * Shared reading surface for every tool.
+ * The product keeps each tool's accent color, but uses one calm, low-glare
+ * palette and one readable type scale so labels do not disappear on screen.
+ */
+
+:root {
+  color-scheme: light;
+  --readable-bg: #f1f5f3;
+  --readable-panel: #ffffff;
+  --readable-raised: #f7faf9;
+  --readable-inset: #edf3f1;
+  --readable-hover: #e8f1ee;
+  --readable-line: #d4dfdc;
+  --readable-line-soft: #e2e9e7;
+  --readable-text: #172522;
+  --readable-soft: #40524d;
+  --readable-muted: #61746e;
+  --readable-faint: #778a84;
+  --readable-shadow: 0 10px 28px rgba(34, 58, 50, 0.08);
+}
+
+html {
+  background: var(--readable-bg) !important;
+}
+
+body {
+  background: var(--readable-bg) !important;
+  color: var(--readable-text) !important;
+  font-size: 14px;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  color: #10221d !important;
+  background: #bfe8da !important;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b7c8c2 !important;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+:where(button, a, input, textarea, select):focus-visible {
+  outline-color: #14795f;
+}
+
+/* Shared chrome and form surfaces */
+
+:where(
+  .json-shell,
+  .markdown-shell,
+  .time-shell,
+  .escape-shell,
+  .portal-shell,
+  .app-shell,
+  .workspace
+) {
+  color: var(--readable-text) !important;
+  background-color: var(--readable-bg) !important;
+}
+
+:where(
+  .json-header,
+  .markdown-header,
+  .time-header,
+  .escape-header,
+  .topbar
+) {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: var(--readable-line-soft) !important;
+  box-shadow: 0 1px 0 rgba(24, 49, 41, 0.03);
+}
+
+:where(
+  .format-switch,
+  .markdown-view-switch,
+  .timestamp-zone-switch,
+  .timestamp-unit-switch,
+  .calendar-tabs,
+  .escape-mode-switch,
+  .escape-quote-switch,
+  .segmented-control
+) {
+  background: var(--readable-inset) !important;
+  border-color: var(--readable-line) !important;
+}
+
+:where(
+  .format-switch,
+  .markdown-view-switch,
+  .timestamp-zone-switch,
+  .timestamp-unit-switch,
+  .calendar-tabs,
+  .escape-mode-switch,
+  .escape-quote-switch,
+  .segmented-control
+) button.active {
+  color: var(--readable-text) !important;
+  background: var(--readable-panel) !important;
+  box-shadow: 0 1px 3px rgba(34, 58, 50, 0.12);
+}
+
+:where(
+  .json-toolbar,
+  .markdown-toolbar,
+  .escape-toolbar,
+  .search-field,
+  .home-link,
+  .sidebar-upload,
+  .history-trigger
+) {
+  color: var(--readable-soft) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+:where(
+  .json-workspace,
+  .markdown-workspace,
+  .escape-workspace,
+  .time-panel,
+  .calendar-panel,
+  .time-now-panel,
+  .json-toolbar,
+  .markdown-toolbar,
+  .escape-toolbar
+) {
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+}
+
+:where(
+  .pane-heading,
+  .markdown-pane-heading,
+  .escape-pane-heading,
+  .pane-footer,
+  .markdown-pane-footer,
+  .escape-pane-footer,
+  .now-value-row,
+  .conversion-row,
+  .calendar-inputs,
+  .lunar-inputs
+) {
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+:where(
+  .source-pane textarea,
+  .markdown-editor-pane textarea,
+  .escape-input-pane textarea,
+  .time-field input,
+  .time-field select,
+  .paste-file-input,
+  .paste-editor,
+  .search-field input
+) {
+  color: var(--readable-text) !important;
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+}
+
+:where(
+  .source-pane textarea,
+  .markdown-editor-pane textarea,
+  .escape-input-pane textarea,
+  .paste-editor
+) {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+:where(
+  .json-output-scroll,
+  .formatted-code,
+  .markdown-preview-pane,
+  .markdown-preview-scroll,
+  .escape-output-scroll,
+  .escape-output
+) {
+  color: var(--readable-soft) !important;
+  background: var(--readable-panel) !important;
+}
+
+:where(
+  .json-brand-mark,
+  .markdown-brand-mark,
+  .time-brand-mark,
+  .escape-brand-mark,
+  .page-heading-icon,
+  .brand-mark
+) {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.48);
+}
+
+:where(
+  .json-primary-button,
+  .markdown-primary-button,
+  .escape-primary-button,
+  .primary-button
+) {
+  box-shadow: 0 1px 2px rgba(34, 58, 50, 0.12);
+}
+
+/* Portal */
+
+.portal-shell {
+  background:
+    linear-gradient(rgba(29, 79, 63, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29, 79, 63, 0.035) 1px, transparent 1px),
+    var(--readable-bg);
+}
+
+.portal-shell::before {
+  background: #cad8d4 !important;
+}
+
+.portal-brand small,
+.portal-status,
+.portal-footer,
+.portal-footnote,
+.tool-index,
+.tool-category {
+  color: var(--readable-muted) !important;
+}
+
+.portal-intro p,
+.tool-card-copy p {
+  color: var(--readable-muted) !important;
+}
+
+.portal-security,
+.portal-tool-card {
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+  box-shadow: var(--readable-shadow);
+}
+
+.portal-tool-card:hover {
+  border-color: #9ab8af !important;
+  box-shadow: 0 14px 32px rgba(34, 58, 50, 0.12);
+}
+
+.preview-stage {
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+.preview-topline,
+.preview-metrics span,
+.run-preview-flow span,
+.mini-time-values > span {
+  background: var(--readable-inset) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+.run-preview-events,
+.mini-escape-source,
+.mini-escape-output {
+  background: var(--readable-inset) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+.run-preview-events > div {
+  background: var(--readable-panel) !important;
+}
+
+.tool-tags span {
+  color: var(--readable-muted) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+/* ATIF and Run trajectory tools */
+
+.sidebar {
+  background: #f8faf9 !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+.sidebar-collapsed .sidebar {
+  background: #f8faf9 !important;
+}
+
+.active-run,
+.run-stats,
+.nav-item small,
+.subagent-item:hover,
+.file-item.selected,
+.rail-divider,
+.sidebar-footer {
+  border-color: var(--readable-line-soft) !important;
+}
+
+.active-run {
+  background: var(--readable-panel) !important;
+  box-shadow: 0 1px 2px rgba(34, 58, 50, 0.05);
+}
+
+.run-stats {
+  background: var(--readable-line-soft) !important;
+}
+
+.run-stats > div,
+.nav-item small {
+  background: var(--readable-raised) !important;
+}
+
+.nav-item:hover,
+.subagent-item:hover,
+.file-item.selected {
+  background: var(--readable-hover) !important;
+}
+
+.nav-item.active,
+.sidebar .nav-item.active {
+  color: #0f755c !important;
+  background: #e3f2ec !important;
+  box-shadow: inset 3px 0 #14795f;
+}
+
+.subagent-avatar,
+.agent-avatar {
+  color: #68458f !important;
+  background: #eee8f7 !important;
+  border-color: #d8caeb !important;
+}
+
+.file-icon,
+.call-icon,
+.tool-card-icon,
+.tool-mix-icon {
+  color: #275f9b !important;
+  background: #e4eef9 !important;
+}
+
+.right-rail,
+.run-events-panel,
+.tools-panel,
+.side-panel,
+.summary-card,
+.metrics-hero,
+.chart-panel,
+.delegation-map,
+.delegation-source-panel,
+.subagent-card,
+.empty-feature,
+.view-columns > aside,
+.run-metrics-view,
+.run-events-view {
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+}
+
+.timeline-list::before {
+  background: linear-gradient(180deg, #b9cbc4, #dce6e2 90%, transparent) !important;
+}
+
+.card-shell,
+.timeline-card .card-shell {
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+  box-shadow: 0 1px 2px rgba(34, 58, 50, 0.04);
+}
+
+.timeline-card:hover .card-shell,
+.timeline-card.selected .card-shell {
+  background: #fbfdfc !important;
+  border-color: #9ebfb4 !important;
+}
+
+.tool-card,
+.reasoning-block,
+.subagent-result,
+.mini-metrics-grid > div,
+.inspector-tool-row,
+.call-row-group,
+.run-event-row {
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+.tool-card-summary:hover,
+.call-row:hover,
+.call-row-group.open > .call-row,
+.step-rail-item:hover,
+.step-metrics-row:hover,
+.run-event-summary:hover {
+  background: var(--readable-hover) !important;
+}
+
+.json-view,
+.observation-content,
+.inspector-json,
+.call-detail,
+.call-detail pre,
+.run-event-detail,
+.run-event-detail > pre,
+.run-event-grid > div,
+.run-event-mix {
+  color: var(--readable-soft) !important;
+  background: var(--readable-inset) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+.reasoning-block > div,
+.reasoning-block button,
+.subagent-result-link,
+.inspector-subagent,
+.delegation-target {
+  color: var(--readable-soft) !important;
+  background: #f5f2fa !important;
+  border-color: #ded3ec !important;
+}
+
+.step-rail-item.active {
+  background: #e3f2ec !important;
+  border-color: #b8d8cd !important;
+}
+
+.scale-line,
+.tool-mix-track,
+.hbar-track,
+.stacked-track,
+.run-cache-track,
+.run-stacked-track,
+.run-step-bars button > div {
+  background: #e3ebe8 !important;
+}
+
+.metrics-kpi-row > div,
+.subagent-stat-row,
+.subagent-card-foot,
+.card-footer,
+.run-event-row {
+  border-color: var(--readable-line-soft) !important;
+}
+
+.attention-card,
+.run-inline-error,
+.run-retry-list > div {
+  color: #83510b !important;
+  background: #fbf1df !important;
+  border-color: #ead4ac !important;
+}
+
+.demo-notice,
+.toast,
+.drop-panel,
+.drop-overlay .drop-card {
+  color: var(--readable-soft) !important;
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+  box-shadow: var(--readable-shadow);
+}
+
+.drop-overlay,
+.sidebar-backdrop,
+.history-backdrop {
+  background: rgba(39, 53, 48, 0.3) !important;
+}
+
+/* Structured-data tool */
+
+.format-switch button,
+.mode-switch button,
+.json-toolbar-actions button,
+.markdown-toolbar-actions button,
+.escape-toolbar-actions button,
+.time-text-button,
+.calendar-tabs button,
+.timestamp-zone-switch button,
+.timestamp-unit-switch button,
+.escape-mode-switch button,
+.escape-quote-switch button {
+  color: var(--readable-muted) !important;
+}
+
+.format-switch button:hover,
+.json-toolbar-actions button:hover:not(:disabled),
+.markdown-toolbar-actions button:hover:not(:disabled),
+.escape-toolbar-actions button:hover:not(:disabled),
+.time-text-button:hover {
+  background: var(--readable-hover) !important;
+}
+
+.source-pane textarea::placeholder,
+.markdown-editor-pane textarea::placeholder,
+.escape-input-pane textarea::placeholder,
+.paste-editor::placeholder {
+  color: #8b9c96 !important;
+}
+
+.formatted-line:hover {
+  background: #f0f6f4 !important;
+}
+
+.formatted-line-number {
+  color: #8b9d97 !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+.formatted-line code,
+.formatted-code > pre,
+.jsonl-record-code {
+  color: #334640 !important;
+}
+
+.repair-warning,
+.jsonl-summary-warning,
+.json-error-state {
+  color: #8b4d22 !important;
+  background: #fff5e7 !important;
+  border-color: #edd2ae !important;
+}
+
+.frontmatter-panel,
+.frontmatter-heading,
+.fm-json,
+.fm-text {
+  color: var(--readable-soft) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+.frontmatter-row {
+  border-color: var(--readable-line-soft) !important;
+}
+
+.markdown-rendered {
+  color: var(--readable-text) !important;
+  background: var(--readable-panel) !important;
+  box-shadow: 0 6px 20px rgba(34, 58, 50, 0.08);
+}
+
+.markdown-rendered pre {
+  color: #e8f0ed !important;
+  background: #23332e !important;
+  border-color: #334943 !important;
+}
+
+.json-bottom-row .json-stat,
+.markdown-stats-row > div:not(.markdown-tip),
+.jsonl-record {
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+}
+
+/* Time and string tools */
+
+.time-copy-button,
+.calendar-sync-button,
+.calendar-meta span,
+.calendar-raw code,
+.escape-mode-controls,
+.escape-status,
+.escape-info-strip {
+  color: var(--readable-muted) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+.calendar-result {
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+.time-inline-error,
+.escape-error {
+  color: #963942 !important;
+  background: #fbecee !important;
+  border-color: #e8c1c5 !important;
+}
+
+.escape-output {
+  color: #853b2e !important;
+}
+
+/* Shared history, dialogs, and data lists */
+
+.history-drawer,
+.paste-dialog {
+  color: var(--readable-text) !important;
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+  box-shadow: -20px 0 54px rgba(34, 58, 50, 0.16);
+}
+
+.history-drawer-header,
+.history-drawer-tools,
+.paste-dialog-header,
+.paste-dialog-footer {
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+.history-search,
+.history-item,
+.sidebar-history-item,
+.paste-file-input {
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+.history-item:hover,
+.sidebar-history-item:hover,
+.history-search:focus-within {
+  background: var(--readable-hover) !important;
+}
+
+.history-new-button {
+  color: #ffffff !important;
+  background: #14795f !important;
+}
+
+.history-new-button:hover {
+  background: #0f6a53 !important;
+}
+
+.history-delete:hover,
+.sidebar-history-delete:hover {
+  color: #a8343f !important;
+  background: #fae7e9 !important;
+}
+
+.paste-dialog-backdrop {
+  background: rgba(39, 53, 48, 0.32) !important;
+}
+
+.paste-dialog-icon {
+  border-color: var(--readable-line) !important;
+}
+
+/* Components with shared classes are imported in different tool entry points,
+ * so this second layer deliberately outranks their legacy dark defaults. */
+body :is(.json-header, .markdown-header, .time-header, .escape-header, .topbar) {
+  color: var(--readable-text) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+}
+
+body :is(
+  .sidebar-upload,
+  .history-trigger,
+  .home-link,
+  .search-field,
+  .secondary-button,
+  .escape-mode-switch,
+  .escape-quote-switch,
+  .segmented-control,
+  .format-switch,
+  .markdown-view-switch,
+  .timestamp-zone-switch,
+  .timestamp-unit-switch,
+  .calendar-tabs
+) {
+  color: var(--readable-soft) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+body :is(.secondary-button:hover, .home-link:hover, .sidebar-upload:hover) {
+  color: var(--readable-text) !important;
+  background: var(--readable-hover) !important;
+}
+
+body :is(.search-field kbd, .schema-pill, .model-chip, .effort-chip, .validation-badge, .fold-all-button, .time-zone-chip) {
+  color: var(--readable-muted) !important;
+  background: var(--readable-inset) !important;
+  border-color: var(--readable-line) !important;
+}
+
+body :is(
+  .summary-icon,
+  .kpi-icon,
+  .empty-json-icon,
+  .json-error-icon,
+  .repair-warning-icon,
+  .calendar-result-icon,
+  .empty-feature-graphic span,
+  .markdown-empty > span
+) {
+  color: #14795f !important;
+  background: #e3f2ec !important;
+  border-color: #b9d8cd !important;
+}
+
+body :is(.summary-icon.danger, .json-error-icon) {
+  color: #b33f49 !important;
+  background: #fae7e9 !important;
+  border-color: #e8c1c5 !important;
+}
+
+body :is(.summary-icon.amber, .repair-warning-icon) {
+  color: #96600e !important;
+  background: #faefd8 !important;
+  border-color: #e7cf9f !important;
+}
+
+body :is(.sidebar-history-empty, .history-empty, .sidebar-history-message) {
+  color: var(--readable-muted) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+body :is(.page-heading-icon, .brand-mark) {
+  color: #14795f !important;
+  background: #e3f2ec !important;
+  border-color: #b9d8cd !important;
+}
+
+body :is(.node-circle, .rail-dot, .mini-step-marker, .step-number) {
+  color: #14795f !important;
+  background: #e3f2ec !important;
+  border-color: #b7d7cc !important;
+}
+
+body :is(.node-circle.user, .rail-dot.blue) {
+  color: #275f9b !important;
+  background: #e4eef9 !important;
+  border-color: #bed3ea !important;
+}
+
+body :is(.node-circle.system, .rail-dot.amber) {
+  color: #96600e !important;
+  background: #faefd8 !important;
+  border-color: #e7cf9f !important;
+}
+
+body :is(.mini-status.subagent, .source-badge.violet, .origin-count) {
+  color: #68458f !important;
+  background: #eee8f7 !important;
+  border-color: #d8caeb !important;
+}
+
+body .subagent-card-foot {
+  color: var(--readable-muted) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+body :is(.delegation-icon, .health-ring) {
+  color: #68458f !important;
+  background: #eee8f7 !important;
+  border-color: #d8caeb !important;
+}
+
+body .mini-step-marker {
+  color: #275f9b !important;
+  background: #e4eef9 !important;
+  border-color: #bed3ea !important;
+}
+
+body :is(.segmented-control button.active, .format-switch button.active, .markdown-view-switch button.active, .timestamp-zone-switch button.active, .timestamp-unit-switch button.active, .calendar-tabs button.active, .escape-mode-switch button.active, .escape-quote-switch button.active) {
+  color: var(--readable-text) !important;
+  background: var(--readable-panel) !important;
+}
+
+body :is(.message-body, .run-event-preview, .run-event-message, .card-shell, .observation-content, .json-view, .reasoning-block > div, .call-detail pre, .run-event-detail > pre, .jsonl-record-code, .formatted-line code, .formatted-code > pre, .markdown-rendered, .escape-output, .conversion-row code, .calendar-result h3) {
+  color: var(--readable-soft) !important;
+}
+
+body :is(.muted-body, .placeholder-text, .empty-output, .observation-empty) {
+  color: var(--readable-muted) !important;
+}
+
+body :is(
+  .active-run,
+  .card-shell,
+  .tool-card,
+  .tool-observation,
+  .timeline-card .card-shell,
+  .json-workspace,
+  .markdown-workspace,
+  .escape-workspace,
+  .time-panel,
+  .calendar-panel,
+  .time-now-panel,
+  .jsonl-record,
+  .json-stat,
+  .markdown-stats-row > div:not(.markdown-tip),
+  .run-events-panel,
+  .tools-panel,
+  .side-panel,
+  .summary-card,
+  .metrics-hero,
+  .chart-panel,
+  .delegation-map,
+  .delegation-source-panel,
+  .subagent-card,
+  .empty-feature,
+  .paste-dialog,
+  .history-drawer
+) {
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+}
+
+body :is(
+  .json-toolbar,
+  .markdown-toolbar,
+  .escape-toolbar,
+  .pane-heading,
+  .markdown-pane-heading,
+  .markdown-preview-pane .preview-heading,
+  .escape-pane-heading,
+  .pane-footer,
+  .markdown-pane-footer,
+  .escape-pane-footer,
+  .history-drawer-header,
+  .history-drawer-tools,
+  .paste-dialog-header,
+  .paste-dialog-footer
+) {
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+body :is(
+  .json-output-scroll,
+  .source-pane textarea,
+  .markdown-editor-pane textarea,
+  .markdown-preview-pane,
+  .markdown-preview-scroll,
+  .escape-input-pane textarea,
+  .escape-output-scroll,
+  .escape-output,
+  .paste-editor,
+  .time-field input,
+  .time-field select,
+  .history-search,
+  .sidebar-history-empty
+) {
+  color: var(--readable-soft) !important;
+  background: var(--readable-panel) !important;
+  border-color: var(--readable-line) !important;
+}
+
+body :is(.conversion-row, .calendar-meta span, .calendar-raw code, .time-copy-button, .calendar-inputs, .lunar-inputs) {
+  color: var(--readable-soft) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+body :is(.conversion-row code, .calendar-result h3) {
+  color: var(--readable-text) !important;
+}
+
+/* Preview tiles on the portal should read as product UI, not dark thumbnails. */
+body :is(.preview-step, .preview-tool, .mini-escape-source, .mini-escape-output) {
+  color: var(--readable-soft) !important;
+  background: var(--readable-raised) !important;
+  border-color: var(--readable-line) !important;
+}
+
+body .preview-step:is(.user) {
+  color: #275f9b !important;
+  background: #e4eef9 !important;
+  border-color: #bed3ea !important;
+}
+
+body .preview-step:is(.tool) {
+  color: #96600e !important;
+  background: #faefd8 !important;
+  border-color: #e7cf9f !important;
+}
+
+body :is(.run-preview-events b.step, .markdown-preview .preview-gfm) {
+  color: #275f9b !important;
+  background: #e4eef9 !important;
+}
+
+body :is(.run-preview-events b.tool, .preview-step.tool) {
+  color: #96600e !important;
+  background: #faefd8 !important;
+}
+
+body :is(.run-preview-events b.finish, .preview-streaming) {
+  color: #286b78 !important;
+  background: #e0f1f2 !important;
+}
+
+body :is(.mini-escape-output, .escape-preview-note, .preview-escaped) {
+  color: #853b2e !important;
+  background: #fae8e3 !important;
+  border-color: #e5c6bd !important;
+}
+
+body :is(.preview-metrics, .run-preview-flow, .mini-time-values) {
+  background: var(--readable-line-soft) !important;
+  border-color: var(--readable-line-soft) !important;
+}
+
+body .tool-icon-large {
+  color: #14795f !important;
+  background: #e3f2ec !important;
+  border-color: #b9d8cd !important;
+}
+
+body .amber .tool-icon-large {
+  color: #96600e !important;
+  background: #faefd8 !important;
+  border-color: #e7cf9f !important;
+}
+
+body .blue .tool-icon-large {
+  color: #275f9b !important;
+  background: #e4eef9 !important;
+  border-color: #bed3ea !important;
+}
+
+body .violet .tool-icon-large {
+  color: #68458f !important;
+  background: #eee8f7 !important;
+  border-color: #d8caeb !important;
+}
+
+body .coral .tool-icon-large {
+  color: #a74634 !important;
+  background: #fae8e3 !important;
+  border-color: #e5c6bd !important;
+}
+
+/* Tooltips and compact secondary text still need enough contrast. */
+
+:where(
+  .eyebrow,
+  .nav-label,
+  .tool-category,
+  .json-eyebrow,
+  .markdown-eyebrow,
+  .time-eyebrow,
+  .escape-eyebrow,
+  .history-drawer-eyebrow
+) {
+  color: var(--readable-muted) !important;
+}
+
+@media (max-width: 700px) {
+  body {
+    font-size: 14px;
+}
+
+  :where(
+    .message-body,
+    .call-row,
+    .run-event-preview,
+    .formatted-code,
+    .jsonl-record-code,
+    .markdown-rendered,
+    .escape-output,
+    .conversion-row code
+  ) {
+    font-size: 14px;
+}
+
+  .sidebar {
+    box-shadow: 16px 0 42px rgba(34, 58, 50, 0.18);
+}
+}

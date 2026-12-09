@@ -1,21 +1,21 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap");
 
 :root {
-  color-scheme: dark;
-  --md-bg: #090f14;
-  --md-panel: #111a21;
-  --md-line: #25333e;
-  --md-line-soft: #1b2730;
-  --md-text: #edf2f4;
-  --md-soft: #b5c0c8;
-  --md-muted: #76848f;
-  --md-faint: #4f5d67;
-  --md-blue: #69b4ee;
-  --md-blue-dim: #172d3d;
-  --md-mint: #69dfbb;
-  --md-amber: #f0b45d;
-  --md-red: #ef858b;
-  --md-paper: #f5f8f7;
+  color-scheme: light;
+  --md-bg: #f1f5f3;
+  --md-panel: #ffffff;
+  --md-line: #d4dfdc;
+  --md-line-soft: #e2e9e7;
+  --md-text: #172522;
+  --md-soft: #40524d;
+  --md-muted: #61746e;
+  --md-faint: #778a84;
+  --md-blue: #276493;
+  --md-blue-dim: #e4eff8;
+  --md-mint: #14795f;
+  --md-amber: #96600e;
+  --md-red: #b33f49;
+  --md-paper: #ffffff;
   --md-ink: #1d2931;
   --md-paper-muted: #64727c;
   --md-font: "Manrope", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -162,7 +162,7 @@ textarea:focus-visible {
   margin-top: 2px;
   color: var(--md-faint);
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -176,7 +176,7 @@ textarea:focus-visible {
 .markdown-back-link {
   gap: 5px;
   color: var(--md-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .markdown-back-link:hover {
@@ -191,7 +191,7 @@ textarea:focus-visible {
   gap: 5px;
   color: var(--md-mint);
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .markdown-primary-button {
@@ -203,7 +203,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -233,7 +233,7 @@ textarea:focus-visible {
 .markdown-eyebrow {
   color: var(--md-blue);
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 0.13em;
 }
 
@@ -247,7 +247,7 @@ textarea:focus-visible {
 .markdown-title-row p {
   margin: 0;
   color: var(--md-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .markdown-view-switch {
@@ -269,7 +269,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -304,7 +304,7 @@ textarea:focus-visible {
   gap: 7px;
   color: var(--md-muted);
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .markdown-source-file svg {
@@ -320,7 +320,7 @@ textarea:focus-visible {
 
 .markdown-source-file small {
   color: var(--md-faint);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .markdown-toolbar-actions {
@@ -339,7 +339,7 @@ textarea:focus-visible {
   border: 1px solid transparent;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .markdown-toolbar-actions button:hover:not(:disabled) {
@@ -409,19 +409,19 @@ textarea:focus-visible {
 .markdown-pane-label {
   color: var(--md-faint);
   font-family: var(--md-mono);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.1em;
 }
 
 .markdown-pane-heading strong {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .markdown-pane-heading > span {
   color: var(--md-faint);
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .markdown-editor-pane textarea {
@@ -435,7 +435,7 @@ textarea:focus-visible {
   border: 0;
   outline: 0;
   font-family: var(--md-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.75;
   tab-size: 2;
   white-space: pre-wrap;
@@ -472,7 +472,7 @@ textarea:focus-visible {
   border: 1px solid #2b5069;
   border-radius: 3px;
   font-family: var(--md-mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .frontmatter-count.error {
@@ -513,13 +513,13 @@ textarea:focus-visible {
 .frontmatter-heading > div > span {
   color: var(--md-blue);
   font-family: var(--md-mono);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.1em;
 }
 
 .frontmatter-heading strong {
   color: var(--md-text);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -530,7 +530,7 @@ textarea:focus-visible {
   border: 1px solid #2b5069;
   border-radius: 3px;
   font-family: var(--md-mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .frontmatter-status.error {
@@ -562,7 +562,7 @@ textarea:focus-visible {
   overflow: hidden;
   color: var(--md-muted);
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -571,7 +571,7 @@ textarea:focus-visible {
   min-width: 0;
   margin: 0;
   color: var(--md-soft);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -594,7 +594,7 @@ textarea:focus-visible {
   padding: 1px 5px;
   border-radius: 3px;
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .fm-boolean.true {
@@ -620,7 +620,7 @@ textarea:focus-visible {
   border: 1px solid #294a61;
   border-radius: 3px;
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .frontmatter-row dd > a {
@@ -638,7 +638,7 @@ textarea:focus-visible {
   border: 1px solid #24323d;
   border-radius: 3px;
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.55;
   white-space: pre-wrap;
 }
@@ -657,27 +657,27 @@ textarea:focus-visible {
 
 .frontmatter-error strong {
   color: #efc0c4;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .frontmatter-error p {
   margin: 3px 0;
   font-family: var(--md-mono);
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
 .frontmatter-error code {
   color: var(--md-red);
   font-family: var(--md-mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .frontmatter-empty,
 .markdown-body-empty {
   padding: 14px;
   color: var(--md-faint);
-  font-size: 9px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -897,7 +897,7 @@ textarea:focus-visible {
 .markdown-empty p {
   margin: 5px 0 0;
   color: var(--md-faint);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .markdown-pane-footer {
@@ -910,7 +910,7 @@ textarea:focus-visible {
   background: #10181f;
   border-top: 1px solid var(--md-line-soft);
   font-family: var(--md-mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .markdown-stats-row {
@@ -934,7 +934,7 @@ textarea:focus-visible {
 .markdown-stats-row span {
   color: var(--md-faint);
   font-family: var(--md-mono);
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.07em;
 }
 
@@ -950,7 +950,7 @@ textarea:focus-visible {
   justify-content: flex-end;
   gap: 6px;
   color: var(--md-faint);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .markdown-tip svg {
@@ -990,7 +990,7 @@ textarea:focus-visible {
 .markdown-drop-overlay span {
   margin-top: 4px;
   color: var(--md-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .markdown-toast {
@@ -1006,7 +1006,7 @@ textarea:focus-visible {
   border: 1px solid #315044;
   border-radius: 5px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
-  font-size: 9px;
+  font-size: 12px;
   z-index: 110;
 }
 

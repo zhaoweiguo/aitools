@@ -10,7 +10,7 @@
   border-radius: 5px;
   cursor: pointer;
   font-family: "Manrope", "Noto Sans SC", sans-serif;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -35,7 +35,7 @@
   background: #29233c;
   border-radius: 8px;
   font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 7px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -106,7 +106,7 @@
 .history-drawer-eyebrow {
   color: #766694;
   font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 7px;
+  font-size: 13px;
   letter-spacing: 0.1em;
 }
 
@@ -119,7 +119,7 @@
 .history-drawer-header p {
   margin: 3px 0 0;
   color: #77858f;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .history-icon-button {
@@ -162,7 +162,7 @@
   border: 0;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
 }
 
@@ -176,7 +176,7 @@
   gap: 5px;
   color: #71808b;
   font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .history-save-status i {
@@ -202,7 +202,7 @@
   background: #25171a;
   border: 1px solid #4f2b32;
   border-radius: 4px;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -253,7 +253,7 @@
   background: transparent;
   border: 0;
   outline: 0;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .history-search input::placeholder {
@@ -325,7 +325,7 @@
 .history-item-topline strong {
   overflow: hidden;
   flex: 1;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -337,7 +337,7 @@
   background: #1a362e;
   border-radius: 8px;
   font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .history-summary {
@@ -345,7 +345,7 @@
   overflow: hidden;
   margin-top: 4px;
   color: #85939d;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -355,7 +355,7 @@
   margin-top: 5px;
   color: #586670;
   font-family: "DM Mono", ui-monospace, monospace;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .history-delete {
@@ -398,13 +398,13 @@
 
 .history-empty strong {
   color: #a8b4bc;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .history-empty p {
   margin: 4px 0 0;
   color: #586670;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .history-drawer-footer {
@@ -422,7 +422,7 @@
   align-items: center;
   gap: 5px;
   color: #65737d;
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .history-drawer-footer button {
@@ -435,7 +435,7 @@
   border: 1px solid #293640;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .history-drawer-footer button:hover:not(:disabled) {
@@ -462,7 +462,7 @@
   border-radius: 4px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   font-family: "Manrope", "Noto Sans SC", sans-serif;
-  font-size: 8px;
+  font-size: 13px;
   z-index: 220;
 }
 
@@ -489,12 +489,12 @@
   align-items: center;
   min-width: 0;
   gap: 5px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .sidebar-history-heading strong {
   color: #71808c;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -505,7 +505,7 @@
   background: #151d25;
   border-radius: 10px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .sidebar-history-heading > button {
@@ -546,7 +546,7 @@
   background: transparent;
   border: 0;
   outline: 0;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .sidebar-history-search button,
@@ -567,7 +567,7 @@
   margin-bottom: 6px;
   padding: 6px 7px;
   border-radius: 4px;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -633,7 +633,7 @@
 .sidebar-history-title strong {
   overflow: hidden;
   color: #c2ccd3;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -645,7 +645,7 @@
   background: #19342b;
   border-radius: 3px;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
   font-style: normal;
   flex: 0 0 auto;
 }
@@ -655,7 +655,7 @@
   margin-top: 2px;
   color: #65737d;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -664,7 +664,7 @@
   margin-top: 2px;
   color: #4f5c66;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
 }
 
 .sidebar-history-delete {
@@ -700,7 +700,7 @@
   background: #10171e;
   border: 1px dashed #25313d;
   border-radius: 5px;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.5;
   text-align: center;
 }
@@ -722,7 +722,7 @@
   overflow: hidden;
   color: #65737d;
   font-family: var(--mono);
-  font-size: 7px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -758,7 +758,7 @@
   border: 0;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 7px;
+  font-size: 13px;
   flex: 0 0 auto;
 }
 
