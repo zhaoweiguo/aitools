@@ -3,12 +3,13 @@ import {
   ArrowLeft,
   BookOpenText,
   Check,
+  ChevronRight,
   Clipboard,
   Columns2,
   Download,
   Eye,
   FileText,
-  Heading2,
+  ListTree,
   LockKeyhole,
   PencilLine,
   Sparkles,
@@ -22,6 +23,7 @@ import remarkGfm from "remark-gfm";
 import { useToolHistory } from "../../shared/history/use-tool-history.js";
 import HistoryDrawer, { HistoryButton } from "../../shared/history/HistoryDrawer.jsx";
 import {
+  buildHeadingTree,
   buildMarkdownHistoryMetadata,
   extractFrontMatter,
   extractMarkdownHeadings,
@@ -44,11 +46,99 @@ function nodeText(node) {
   return "";
 }
 
-function MarkdownHeading({ level, children }) {
-  const text = nodeText(children);
-  const id = slugifyHeading(text);
+function MarkdownHeading({ level, children, node, headingIdsByLine }) {
+  const line = node?.position?.start?.line;
+  const id = headingIdsByLine.get(line) || slugifyHeading(nodeText(children));
   const Tag = `h${level}`;
-  return <Tag id={id}>{children}</Tag>;
+  return <Tag id={id} data-markdown-heading>{children}</Tag>;
+}
+
+function MarkdownOutlineItems({
+  nodes,
+  collapsedIds,
+  activeId,
+  onToggle,
+  onNavigate,
+  nested = false,
+}) {
+  return (
+    <ul
+      className={nested ? "markdown-outline-children" : "markdown-outline-list"}
+      role={nested ? "group" : "tree"}
+    >
+      {nodes.map((node) => {
+        const hasChildren = node.children.length > 0;
+        const collapsed = collapsedIds.has(node.id);
+        return (
+          <li
+            key={node.id}
+            role="treeitem"
+            aria-expanded={hasChildren ? !collapsed : undefined}
+          >
+            <div className={`markdown-outline-row ${activeId === node.id ? "active" : ""}`}>
+              {hasChildren ? (
+                <button
+                  type="button"
+                  className="markdown-outline-disclosure"
+                  aria-label={collapsed ? `展开 ${node.text}` : `折叠 ${node.text}`}
+                  title={collapsed ? "展开章节" : "折叠章节"}
+                  onClick={() => onToggle(node.id)}
+                >
+                  <ChevronRight size={13} className={collapsed ? "" : "expanded"} />
+                </button>
+              ) : (
+                <span className="markdown-outline-disclosure-spacer" aria-hidden="true" />
+              )}
+              <button
+                type="button"
+                className="markdown-outline-link"
+                title={node.text}
+                aria-current={activeId === node.id ? "location" : undefined}
+                onClick={() => onNavigate(node.id)}
+              >
+                <span className="markdown-outline-level">H{node.level}</span>
+                <span className="markdown-outline-text">{node.text}</span>
+              </button>
+            </div>
+            {hasChildren && !collapsed && (
+              <MarkdownOutlineItems
+                nodes={node.children}
+                collapsedIds={collapsedIds}
+                activeId={activeId}
+                onToggle={onToggle}
+                onNavigate={onNavigate}
+                nested
+              />
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function MarkdownOutline({ nodes, collapsedIds, activeId, onToggle, onNavigate, navRef }) {
+  return (
+    <aside id="markdown-outline" className="markdown-outline" aria-label="文档目录">
+      <div className="markdown-outline-heading">
+        <span>DOCUMENT MAP</span>
+        <strong>目录</strong>
+      </div>
+      {nodes.length ? (
+        <nav className="markdown-outline-nav" aria-label="标题导航" ref={navRef}>
+          <MarkdownOutlineItems
+            nodes={nodes}
+            collapsedIds={collapsedIds}
+            activeId={activeId}
+            onToggle={onToggle}
+            onNavigate={onNavigate}
+          />
+        </nav>
+      ) : (
+        <div className="markdown-outline-empty">暂无标题</div>
+      )}
+    </aside>
+  );
 }
 
 function FrontMatterValue({ value }) {
@@ -138,7 +228,7 @@ function FrontMatterPanel({ frontMatter }) {
   );
 }
 
-function MarkdownBody({ source, frontMatter }) {
+function MarkdownBody({ source, frontMatter, headingIdsByLine }) {
   if (!source.trim() && !frontMatter.present) {
     return (
       <div className="markdown-empty">
@@ -157,12 +247,24 @@ function MarkdownBody({ source, frontMatter }) {
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
-              h1: ({ children }) => <MarkdownHeading level={1}>{children}</MarkdownHeading>,
-              h2: ({ children }) => <MarkdownHeading level={2}>{children}</MarkdownHeading>,
-              h3: ({ children }) => <MarkdownHeading level={3}>{children}</MarkdownHeading>,
-              h4: ({ children }) => <MarkdownHeading level={4}>{children}</MarkdownHeading>,
-              h5: ({ children }) => <MarkdownHeading level={5}>{children}</MarkdownHeading>,
-              h6: ({ children }) => <MarkdownHeading level={6}>{children}</MarkdownHeading>,
+              h1: (props) => (
+                <MarkdownHeading level={1} {...props} headingIdsByLine={headingIdsByLine} />
+              ),
+              h2: (props) => (
+                <MarkdownHeading level={2} {...props} headingIdsByLine={headingIdsByLine} />
+              ),
+              h3: (props) => (
+                <MarkdownHeading level={3} {...props} headingIdsByLine={headingIdsByLine} />
+              ),
+              h4: (props) => (
+                <MarkdownHeading level={4} {...props} headingIdsByLine={headingIdsByLine} />
+              ),
+              h5: (props) => (
+                <MarkdownHeading level={5} {...props} headingIdsByLine={headingIdsByLine} />
+              ),
+              h6: (props) => (
+                <MarkdownHeading level={6} {...props} headingIdsByLine={headingIdsByLine} />
+              ),
               a: ({ href, children }) => (
                 <a href={href} target="_blank" rel="noreferrer noopener">{children}</a>
               ),
@@ -194,10 +296,15 @@ export default function MarkdownView() {
   const [source, setSource] = useState("");
   const [fileName, setFileName] = useState("");
   const [viewMode, setViewMode] = useState("split");
+  const [outlineOpen, setOutlineOpen] = useState(true);
+  const [activeHeadingId, setActiveHeadingId] = useState("");
+  const [collapsedHeadingIds, setCollapsedHeadingIds] = useState([]);
   const [dragActive, setDragActive] = useState(false);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
   const inputRef = useRef(null);
+  const previewScrollRef = useRef(null);
+  const outlineNavRef = useRef(null);
   const dragDepth = useRef(0);
   const frontMatter = useMemo(() => extractFrontMatter(source), [source]);
   const deferredSource = useDeferredValue(frontMatter.content);
@@ -324,12 +431,142 @@ export default function MarkdownView() {
     setNotice("已加载示例 Markdown");
   }
 
+  function toggleOutlineSection(id) {
+    setCollapsedHeadingIds((ids) => (
+      ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]
+    ));
+  }
+
+  function scrollToHeading(id) {
+    const container = previewScrollRef.current;
+    if (!container) return;
+    const heading = Array.from(container.querySelectorAll("[data-markdown-heading]"))
+      .find((node) => node.id === id);
+    if (!heading) return;
+
+    const containerTop = container.getBoundingClientRect().top;
+    const offset = heading.getBoundingClientRect().top - containerTop + container.scrollTop - 18;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    container.scrollTo({
+      top: Math.max(0, offset),
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }
+
+  function navigateToHeading(id) {
+    setActiveHeadingId(id);
+    if (window.matchMedia?.("(max-width: 620px)").matches) {
+      setOutlineOpen(false);
+      window.requestAnimationFrame(() => scrollToHeading(id));
+      return;
+    }
+    scrollToHeading(id);
+  }
+
   const stats = useMemo(() => markdownStats(frontMatter.content), [frontMatter.content]);
   const headings = useMemo(
-    () => extractMarkdownHeadings(frontMatter.content),
-    [frontMatter.content],
+    () => extractMarkdownHeadings(deferredSource),
+    [deferredSource],
   );
+  const headingTree = useMemo(() => buildHeadingTree(headings), [headings]);
+  const headingIdsByLine = useMemo(
+    () => new Map(headings.map((heading) => [heading.line, heading.id])),
+    [headings],
+  );
+  const collapsedHeadingSet = useMemo(
+    () => new Set(collapsedHeadingIds),
+    [collapsedHeadingIds],
+  );
+  const headingById = useMemo(() => {
+    const map = new Map();
+    const visit = (nodes) => {
+      nodes.forEach((node) => {
+        map.set(node.id, node);
+        visit(node.children);
+      });
+    };
+    visit(headingTree);
+    return map;
+  }, [headingTree]);
+  const showOutline = outlineOpen && headings.length > 0;
   const inputLines = source ? source.split(/\r?\n/).length : 0;
+
+  useEffect(() => {
+    const container = previewScrollRef.current;
+    if (!container || !headings.length) {
+      setActiveHeadingId("");
+      return undefined;
+    }
+
+    let frame = 0;
+    const updateActiveHeading = () => {
+      frame = 0;
+      const headingNodes = new Map(
+        Array.from(container.querySelectorAll("[data-markdown-heading]"))
+          .map((node) => [node.id, node]),
+      );
+      const visible = headings
+        .map((heading) => headingNodes.get(heading.id))
+        .filter(Boolean);
+      if (!visible.length) return;
+
+      const marker = container.getBoundingClientRect().top + 48;
+      let nextId = visible[0].id;
+      visible.forEach((node) => {
+        if (node.getBoundingClientRect().top <= marker) nextId = node.id;
+      });
+      if (container.scrollTop + container.clientHeight >= container.scrollHeight - 2) {
+        nextId = visible[visible.length - 1].id;
+      }
+      setActiveHeadingId((current) => (current === nextId ? current : nextId));
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateActiveHeading);
+    };
+
+    updateActiveHeading();
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      container.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [headings, deferredSource]);
+
+  useEffect(() => {
+    if (!outlineOpen || !activeHeadingId) return;
+    const ancestorIds = [];
+    let parentId = headingById.get(activeHeadingId)?.parentId;
+    while (parentId) {
+      ancestorIds.push(parentId);
+      parentId = headingById.get(parentId)?.parentId;
+    }
+    if (!ancestorIds.length) return;
+    setCollapsedHeadingIds((ids) => (
+      ids.some((id) => ancestorIds.includes(id))
+        ? ids.filter((id) => !ancestorIds.includes(id))
+        : ids
+    ));
+  }, [activeHeadingId, headingById, outlineOpen]);
+
+  useEffect(() => {
+    const nav = outlineNavRef.current;
+    if (!showOutline || !nav || !activeHeadingId) return undefined;
+    const revealActiveLink = () => {
+      const activeLink = Array.from(nav.querySelectorAll("[aria-current='location']"))[0];
+      if (!activeLink) return;
+      const navRect = nav.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < navRect.top + 4) {
+        nav.scrollTop -= navRect.top + 4 - linkRect.top;
+      } else if (linkRect.bottom > navRect.bottom - 4) {
+        nav.scrollTop += linkRect.bottom - navRect.bottom + 4;
+      }
+    };
+
+    revealActiveLink();
+    window.addEventListener("resize", revealActiveLink);
+    return () => window.removeEventListener("resize", revealActiveLink);
+  }, [activeHeadingId, collapsedHeadingIds, showOutline]);
 
   return (
     <div className="markdown-shell">
@@ -470,14 +707,39 @@ export default function MarkdownView() {
                     {frontMatter.valid ? `${frontMatter.fieldCount} fields` : "YAML error"}
                   </span>
                 )}
-                <span className="markdown-outline-count">
-                  <Heading2 size={12} />
-                  {headings.length}
-                </span>
+                <button
+                  type="button"
+                  className={`markdown-outline-count ${showOutline ? "active" : ""}`}
+                  aria-expanded={headings.length ? outlineOpen : undefined}
+                  aria-controls={headings.length ? "markdown-outline" : undefined}
+                  disabled={!headings.length}
+                  title={outlineOpen ? "隐藏目录" : "显示目录"}
+                  onClick={() => setOutlineOpen((open) => !open)}
+                >
+                  <ListTree size={13} />
+                  <span>目录</span>
+                  <b>{headings.length}</b>
+                </button>
               </span>
             </div>
-            <div className="markdown-preview-scroll">
-              <MarkdownBody source={deferredSource} frontMatter={frontMatter} />
+            <div className={`markdown-preview-body ${showOutline ? "has-outline" : ""}`}>
+              {showOutline && (
+                <MarkdownOutline
+                  nodes={headingTree}
+                  collapsedIds={collapsedHeadingSet}
+                  activeId={activeHeadingId}
+                  onToggle={toggleOutlineSection}
+                  onNavigate={navigateToHeading}
+                  navRef={outlineNavRef}
+                />
+              )}
+              <div className="markdown-preview-scroll" ref={previewScrollRef}>
+                <MarkdownBody
+                  source={deferredSource}
+                  frontMatter={frontMatter}
+                  headingIdsByLine={headingIdsByLine}
+                />
+              </div>
             </div>
             <div className="markdown-pane-footer">
               <span>{stats.readMinutes ? `约 ${stats.readMinutes} 分钟阅读` : "0 词"}</span>

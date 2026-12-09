@@ -1,4 +1,10 @@
+import { toString as mdastToString } from "mdast-util-to-string";
+import remarkGfm from "remark-gfm";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
 import { parse as parseYaml } from "yaml";
+
+const markdownParser = unified().use(remarkParse).use(remarkGfm);
 
 export function markdownStats(markdown) {
   const source = String(markdown ?? "");
@@ -13,33 +19,53 @@ export function markdownStats(markdown) {
   };
 }
 
+function collectMarkdownHeadings(node, headings, idCounts) {
+  if (node?.type === "heading") {
+    const text = mdastToString(node).trim();
+    if (text) {
+      const baseId = slugifyHeading(text);
+      const count = idCounts.get(baseId) || 0;
+      idCounts.set(baseId, count + 1);
+      headings.push({
+        level: node.depth,
+        text,
+        line: node.position?.start?.line || 0,
+        id: count ? `${baseId}-${count}` : baseId,
+      });
+    }
+  }
+  node?.children?.forEach((child) => collectMarkdownHeadings(child, headings, idCounts));
+}
+
 export function extractMarkdownHeadings(markdown) {
   const source = String(markdown ?? "");
+  const tree = markdownParser.parse(source);
   const headings = [];
-  let fence = null;
+  collectMarkdownHeadings(tree, headings, new Map());
+  return headings;
+}
 
-  source.split(/\r?\n/).forEach((line, index) => {
-    const fenceMatch = line.match(/^\s*(```+|~~~+)/);
-    if (fenceMatch) {
-      const marker = fenceMatch[1][0];
-      if (!fence) fence = marker;
-      else if (fence === marker) fence = null;
-      return;
+export function buildHeadingTree(headings) {
+  const roots = [];
+  const stack = [];
+
+  headings.forEach((heading) => {
+    const node = { ...heading, depth: 0, parentId: null, children: [] };
+    while (stack.length && stack[stack.length - 1].level >= node.level) {
+      stack.pop();
     }
-    if (fence) return;
-
-    const match = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
-    if (!match) return;
-    const text = match[2].replace(/\s+#+\s*$/, "").trim();
-    if (!text) return;
-    headings.push({
-      level: match[1].length,
-      text,
-      line: index + 1,
-    });
+    const parent = stack[stack.length - 1];
+    if (parent) {
+      node.depth = parent.depth + 1;
+      node.parentId = parent.id;
+      parent.children.push(node);
+    } else {
+      roots.push(node);
+    }
+    stack.push(node);
   });
 
-  return headings;
+  return roots;
 }
 
 export function slugifyHeading(text) {

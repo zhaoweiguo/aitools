@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildHeadingTree,
   buildMarkdownHistoryMetadata,
   extractFrontMatter,
   extractMarkdownHeadings,
@@ -8,7 +9,7 @@ import {
   slugifyHeading,
 } from "../src/markdown-utils.js";
 
-test("extracts ATX headings and ignores headings inside fenced code", () => {
+test("extracts rendered headings, including Setext headings", () => {
   const markdown = `# Title
 
 ## Section
@@ -22,10 +23,48 @@ test("extracts ATX headings and ignores headings inside fenced code", () => {
 Setext heading
 ---`;
   assert.deepEqual(extractMarkdownHeadings(markdown), [
-    { level: 1, text: "Title", line: 1 },
-    { level: 2, text: "Section", line: 3 },
-    { level: 3, text: "Details", line: 9 },
+    { level: 1, text: "Title", line: 1, id: "title" },
+    { level: 2, text: "Section", line: 3, id: "section" },
+    { level: 3, text: "Details", line: 9, id: "details" },
+    { level: 2, text: "Setext heading", line: 11, id: "setext-heading" },
   ]);
+});
+
+test("uses rendered heading text and assigns unique anchors", () => {
+  const markdown = `## **Bold** [link](https://example.com)
+
+## Overview
+
+## Overview
+
+## Overview`;
+  assert.deepEqual(extractMarkdownHeadings(markdown), [
+    { level: 2, text: "Bold link", line: 1, id: "bold-link" },
+    { level: 2, text: "Overview", line: 3, id: "overview" },
+    { level: 2, text: "Overview", line: 5, id: "overview-1" },
+    { level: 2, text: "Overview", line: 7, id: "overview-2" },
+  ]);
+});
+
+test("builds a nested heading tree with stable parent references", () => {
+  const headings = [
+    { level: 1, text: "Root", line: 1, id: "root" },
+    { level: 3, text: "Deep", line: 3, id: "deep" },
+    { level: 2, text: "Branch", line: 5, id: "branch" },
+    { level: 1, text: "Next", line: 7, id: "next" },
+    { level: 2, text: "Leaf", line: 9, id: "leaf" },
+  ];
+  const tree = buildHeadingTree(headings);
+
+  assert.equal(tree.length, 2);
+  assert.equal(tree[0].id, "root");
+  assert.equal(tree[0].children[0].id, "deep");
+  assert.equal(tree[0].children[0].depth, 1);
+  assert.equal(tree[0].children[1].id, "branch");
+  assert.equal(tree[0].children[1].parentId, "root");
+  assert.equal(tree[1].id, "next");
+  assert.equal(tree[1].children[0].id, "leaf");
+  assert.equal(tree[1].children[0].depth, 1);
 });
 
 test("counts CJK and Latin words and estimates reading time", () => {
