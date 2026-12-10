@@ -453,7 +453,52 @@ textarea:focus-visible {
   background: #141e26;
 }
 
-.markdown-outline-count {
+.markdown-preview-pane.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #0e161c;
+  border: 0;
+  border-radius: 0;
+}
+
+.markdown-preview-pane.is-fullscreen .preview-heading {
+  min-height: 54px;
+  padding-right: 18px;
+  padding-left: 18px;
+}
+
+.markdown-preview-pane.is-fullscreen .markdown-preview-scroll {
+  padding: 30px clamp(22px, 5vw, 64px);
+}
+
+.markdown-preview-pane.is-fullscreen .markdown-outline {
+  flex-basis: 260px;
+}
+
+.markdown-preview-pane.is-fullscreen .markdown-rendered {
+  width: min(100%, 980px);
+  margin-right: auto;
+  margin-left: auto;
+  padding-top: 56px;
+  padding-bottom: 76px;
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.markdown-preview-pane.is-fullscreen .markdown-pane-footer {
+  min-height: 34px;
+  padding-right: 18px;
+  padding-left: 18px;
+}
+
+.markdown-outline-count,
+.markdown-fullscreen-button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -468,7 +513,8 @@ textarea:focus-visible {
   font-size: 11px;
 }
 
-.markdown-outline-count:hover:not(:disabled) {
+.markdown-outline-count:hover:not(:disabled),
+.markdown-fullscreen-button:hover {
   color: var(--md-text);
   background: var(--md-line-soft);
 }
@@ -477,6 +523,12 @@ textarea:focus-visible {
   color: var(--md-mint);
   background: #e3f2ec;
   border-color: #b9d8cd;
+}
+
+.markdown-fullscreen-button.active {
+  color: var(--md-blue);
+  background: var(--md-blue-dim);
+  border-color: #bed3ea;
 }
 
 .markdown-outline-count b {

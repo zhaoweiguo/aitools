@@ -11,6 +11,8 @@ import {
   FileText,
   ListTree,
   LockKeyhole,
+  Maximize2,
+  Minimize2,
   PencilLine,
   Sparkles,
   Trash2,
@@ -299,6 +301,7 @@ export default function MarkdownView() {
   const [outlineOpen, setOutlineOpen] = useState(true);
   const [activeHeadingId, setActiveHeadingId] = useState("");
   const [collapsedHeadingIds, setCollapsedHeadingIds] = useState([]);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState("");
@@ -345,6 +348,15 @@ export default function MarkdownView() {
     const timer = window.setTimeout(() => setNotice(""), 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+    const exitFullscreen = (event) => {
+      if (event.key === "Escape") setIsFullscreen(false);
+    };
+    window.addEventListener("keydown", exitFullscreen);
+    return () => window.removeEventListener("keydown", exitFullscreen);
+  }, [isFullscreen]);
 
   useEffect(() => {
     const enter = (event) => {
@@ -461,6 +473,10 @@ export default function MarkdownView() {
       return;
     }
     scrollToHeading(id);
+  }
+
+  function toggleReadingFullscreen() {
+    setIsFullscreen((fullscreen) => !fullscreen);
   }
 
   const stats = useMemo(() => markdownStats(frontMatter.content), [frontMatter.content]);
@@ -695,7 +711,9 @@ export default function MarkdownView() {
             </div>
           </section>
 
-          <section className="markdown-pane markdown-preview-pane">
+          <section
+            className={`markdown-pane markdown-preview-pane ${isFullscreen ? "is-fullscreen" : ""}`}
+          >
             <div className="markdown-pane-heading preview-heading">
               <div>
                 <span className="markdown-pane-label">PREVIEW</span>
@@ -719,6 +737,16 @@ export default function MarkdownView() {
                   <ListTree size={13} />
                   <span>目录</span>
                   <b>{headings.length}</b>
+                </button>
+                <button
+                  type="button"
+                  className={`markdown-fullscreen-button ${isFullscreen ? "active" : ""}`}
+                  aria-pressed={isFullscreen}
+                  title={isFullscreen ? "退出全屏" : "全屏展示"}
+                  onClick={toggleReadingFullscreen}
+                >
+                  {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                  <span>{isFullscreen ? "退出" : "全屏"}</span>
                 </button>
               </span>
             </div>
