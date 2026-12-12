@@ -17,6 +17,7 @@
   --readable-soft: #40524d;
   --readable-muted: #61746e;
   --readable-faint: #778a84;
+  --readable-orange: #b45309;
   --readable-shadow: 0 10px 28px rgba(34, 58, 50, 0.08);
 }
 
@@ -387,6 +388,10 @@ body {
 .run-event-row {
   background: var(--readable-raised) !important;
   border-color: var(--readable-line-soft) !important;
+}
+
+body .tool-card-title strong {
+  color: var(--readable-orange) !important;
 }
 
 .tool-card-summary:hover,
