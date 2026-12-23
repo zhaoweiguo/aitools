@@ -18,6 +18,7 @@ export default defineConfig({
         markdownView: resolve(process.cwd(), "markdown-view/index.html"),
         timeView: resolve(process.cwd(), "time-view/index.html"),
         escapeView: resolve(process.cwd(), "escape-view/index.html"),
+        modelCheck: resolve(process.cwd(), "model-check/index.html"),
       },
     },
   },

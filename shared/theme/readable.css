@@ -61,6 +61,7 @@ body {
   .markdown-shell,
   .time-shell,
   .escape-shell,
+  .mc-shell,
   .portal-shell,
   .app-shell,
   .workspace
@@ -74,6 +75,7 @@ body {
   .markdown-header,
   .time-header,
   .escape-header,
+  .mc-header,
   .topbar
 ) {
   background: rgba(255, 255, 255, 0.94) !important;
@@ -899,9 +901,26 @@ body :is(.mini-escape-output, .escape-preview-note, .preview-escaped) {
   border-color: #e5c6bd !important;
 }
 
-body :is(.preview-metrics, .run-preview-flow, .mini-time-values) {
+body :is(.preview-metrics, .run-preview-flow, .mini-time-values, .mc-preview-checks) {
   background: var(--readable-line-soft) !important;
   border-color: var(--readable-line-soft) !important;
+}
+
+body .mc-preview-checks > div {
+  background: var(--readable-panel) !important;
+}
+
+body .mc-preview-score > strong {
+  color: #68458f !important;
+}
+
+body .mc-preview .preview-model-pass {
+  color: #68458f !important;
+  background: #eee8f7 !important;
+}
+
+body .mc-preview-checks b {
+  color: #14795f !important;
 }
 
 body .tool-icon-large {

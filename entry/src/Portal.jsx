@@ -4,6 +4,7 @@ import {
   Braces,
   Clock3,
   FileText,
+  Gauge,
   GitBranch,
   LockKeyhole,
   Quote,
@@ -85,6 +86,18 @@ const TOOLS = [
     icon: Quote,
     tone: "coral",
     tags: ["JSON 转义", "反转义", "控制字符", "完全本地"],
+  },
+  {
+    id: "model-check",
+    number: "07",
+    title: "Model Check",
+    category: "Model evaluation",
+    description:
+      "通过连接、指令、结构化输出、推理、中文和代码六项探测，快速验证模型能力与可用性。",
+    href: "/model-check/",
+    icon: Gauge,
+    tone: "violet",
+    tags: ["GPT-Live-1.2", "能力探测", "OpenAI 兼容", "密钥不落盘"],
   },
 ];
 
@@ -243,6 +256,42 @@ function EscapePreview() {
   );
 }
 
+function ModelCheckPreview() {
+  const items = [
+    ["01", "基础可用性", "PASS"],
+    ["02", "指令遵循", "PASS"],
+    ["03", "结构化输出", "PASS"],
+    ["04", "算术推理", "PASS"],
+    ["05", "中文表达", "PASS"],
+    ["06", "代码生成", "PASS"],
+  ];
+  return (
+    <div className="preview-stage mc-preview" aria-hidden="true">
+      <div className="preview-topline">
+        <span className="window-dots"><i /><i /><i /></span>
+        <span>GPT-Live-1.2</span>
+        <span className="preview-model-pass">6/6</span>
+      </div>
+      <div className="mc-preview-score">
+        <strong>100%</strong>
+        <span>
+          <small>MODEL READY</small>
+          全部探测通过
+        </span>
+      </div>
+      <div className="mc-preview-checks">
+        {items.map(([number, label, state]) => (
+          <div key={number}>
+            <span>{number}</span>
+            <code>{label}</code>
+            <b>{state}</b>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ToolCard({ tool }) {
   const Icon = tool.icon;
   return (
@@ -268,6 +317,7 @@ function ToolCard({ tool }) {
       {tool.id === "markdown-view" && <MarkdownPreview />}
       {tool.id === "time-view" && <TimePreview />}
       {tool.id === "escape-view" && <EscapePreview />}
+      {tool.id === "model-check" && <ModelCheckPreview />}
       <div className="tool-tags">
         {tool.tags.map((tag) => (
           <span key={tag}>{tag}</span>
