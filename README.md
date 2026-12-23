@@ -14,7 +14,7 @@ A collection of browser-local developer tools, published at
 | `/json-view/` | JSON and JSONL formatter, validator, and tolerant repair preview |
 | `/markdown-view/` | Markdown editor, YAML front matter, and live GFM preview |
 | `/time-view/` | Unix timestamp, Gregorian, and lunar calendar converter |
-| `/model-check/` | Model capability and availability checker for GPT-Live-1.2 and OpenAI-compatible endpoints |
+| `/model-check/` | Live realtime voice and camera-video checker for GPT-Live-1.2 |
 
 All file parsing happens in the browser. Uploaded content is not sent to an
 application server.
@@ -34,7 +34,7 @@ run-view/       OpenCode JSONL event viewer
 json-view/      JSON and JSONL formatter
 markdown-view/  Markdown editor and live preview
 time-view/      Timestamp and calendar converter
-model-check/    Model capability and availability checker
+model-check/    GPT-Live realtime voice and video checker
 public/         Shared static assets
 ```
 

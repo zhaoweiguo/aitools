@@ -91,13 +91,13 @@ const TOOLS = [
     id: "model-check",
     number: "07",
     title: "Model Check",
-    category: "Model evaluation",
+    category: "Live model evaluation",
     description:
-      "通过连接、指令、结构化输出、推理、中文和代码六项探测，快速验证模型能力与可用性。",
+      "建立真实 Live 会话，验证全双工语音、语音输入与实时摄像头视频输入是否可用。",
     href: "/model-check/",
     icon: Gauge,
     tone: "violet",
-    tags: ["GPT-Live-1.2", "能力探测", "OpenAI 兼容", "密钥不落盘"],
+    tags: ["GPT-Live-1.2", "实时语音", "视频输入", "WebRTC"],
   },
 ];
 
@@ -258,25 +258,25 @@ function EscapePreview() {
 
 function ModelCheckPreview() {
   const items = [
-    ["01", "基础可用性", "PASS"],
-    ["02", "指令遵循", "PASS"],
-    ["03", "结构化输出", "PASS"],
-    ["04", "算术推理", "PASS"],
-    ["05", "中文表达", "PASS"],
-    ["06", "代码生成", "PASS"],
+    ["01", "会话握手", "PASS"],
+    ["02", "实时语音", "PASS"],
+    ["03", "输出转写", "PASS"],
+    ["04", "麦克风输入", "PASS"],
+    ["05", "视频输入", "PASS"],
+    ["06", "双向音频", "PASS"],
   ];
   return (
     <div className="preview-stage mc-preview" aria-hidden="true">
       <div className="preview-topline">
         <span className="window-dots"><i /><i /><i /></span>
-        <span>GPT-Live-1.2</span>
-        <span className="preview-model-pass">6/6</span>
+        <span>GPT-Live-1.2 · WebRTC</span>
+        <span className="preview-model-pass">LIVE</span>
       </div>
       <div className="mc-preview-score">
         <strong>100%</strong>
         <span>
-          <small>MODEL READY</small>
-          全部探测通过
+          <small>SESSION READY</small>
+          实时语音与视频可用
         </span>
       </div>
       <div className="mc-preview-checks">

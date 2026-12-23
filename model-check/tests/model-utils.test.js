@@ -1,197 +1,214 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildChatRequest,
+  analyzeSdp,
+  buildCommentaryEvent,
   buildModelCheckHistoryMetadata,
+  buildSessionCloseEvent,
+  buildSessionConfig,
+  buildWebRtcSessionRequest,
+  canReceiveMedia,
+  canSendMedia,
+  CHECK_DEFINITIONS,
+  createInitialChecks,
   DEFAULT_MODEL,
-  extractChatResponse,
-  MODEL_TESTS,
-  normalizeEndpoint,
-  runModelCheck,
-  summarizeResults,
+  extractEventError,
+  formatUsage,
+  isAllowedHistoryCheck,
+  normalizeSessionEndpoint,
+  normalizeStableChecks,
+  parseLiveEvent,
 } from "../src/model-utils.js";
 
-test("defaults to GPT-Live-1.2 and exposes six capability tests", () => {
+const SDP = `v=0
+m=audio 9 UDP/TLS/RTP/SAVPF 111
+a=sendrecv
+a=rtpmap:111 opus/48000/2
+m=video 9 UDP/TLS/RTP/SAVPF 102
+a=sendonly
+a=rtpmap:102 H264/90000
+a=fmtp:102 level-asymmetry-allowed=1;packetization-mode=1
+`;
+
+test("describes GPT-Live-1.2 as a realtime voice and video model", () => {
   assert.equal(DEFAULT_MODEL, "GPT-Live-1.2");
-  assert.equal(MODEL_TESTS.length, 6);
+  assert.equal(CHECK_DEFINITIONS.length, 6);
   assert.deepEqual(
-    MODEL_TESTS.map((item) => item.id),
-    ["availability", "instruction", "structured", "reasoning", "chinese", "coding"],
-  );
-});
-
-test("normalizes common OpenAI-compatible endpoint forms", () => {
-  assert.equal(
-    normalizeEndpoint("https://example.com/v1"),
-    "https://example.com/v1/chat/completions",
-  );
-  assert.equal(
-    normalizeEndpoint("https://example.com/v1/"),
-    "https://example.com/v1/chat/completions",
-  );
-  assert.equal(
-    normalizeEndpoint("https://example.com/v1/chat/completions"),
-    "https://example.com/v1/chat/completions",
-  );
-  assert.equal(
-    normalizeEndpoint("https://example.com"),
-    "https://example.com/v1/chat/completions",
-  );
-  assert.throws(() => normalizeEndpoint("file:///tmp/model"), /http/);
-});
-
-test("builds a deterministic OpenAI chat request", () => {
-  const request = buildChatRequest({
-    model: "GPT-Live-1.2",
-    prompt: "ping",
-    systemPrompt: "be concise",
-  });
-  assert.deepEqual(request, {
-    model: "GPT-Live-1.2",
-    messages: [
-      { role: "system", content: "be concise" },
-      { role: "user", content: "ping" },
+    CHECK_DEFINITIONS.map((item) => item.id),
+    [
+      "handshake",
+      "voice-output",
+      "output-transcript",
+      "voice-input",
+      "video-input",
+      "duplex",
     ],
-    temperature: 0,
-    stream: false,
-  });
+  );
 });
 
-test("extracts text, reasoning, and usage from chat responses", () => {
-  const extracted = extractChatResponse({
-    model: "GPT-Live-1.2",
-    choices: [
-      {
-        finish_reason: "stop",
-        message: {
-          content: [{ type: "text", text: "OK" }],
-          reasoning_content: "checking",
-        },
-      },
-    ],
-    usage: { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 },
-  });
-  assert.deepEqual(extracted, {
-    content: "OK",
-    reasoning: "checking",
-    model: "GPT-Live-1.2",
-    finishReason: "stop",
-    usage: { promptTokens: 10, completionTokens: 2, totalTokens: 12 },
-  });
-});
-
-test("runs availability probe through injected fetch", async () => {
-  let request;
-  const fakeFetch = async (url, options) => {
-    request = { url, options, body: JSON.parse(options.body) };
-    return {
-      ok: true,
-      status: 200,
-      statusText: "OK",
-      text: async () =>
-        JSON.stringify({
-          model: "GPT-Live-1.2",
-          choices: [{ message: { content: "OK" }, finish_reason: "stop" }],
-          usage: { total_tokens: 9 },
-        }),
-    };
-  };
-
-  const result = await runModelCheck({
-    endpoint: "https://example.com/v1",
-    apiKey: "secret",
-    model: "GPT-Live-1.2",
-    testCase: MODEL_TESTS[0],
-    fetchImpl: fakeFetch,
-  });
-
-  assert.equal(request.url, "https://example.com/v1/chat/completions");
-  assert.equal(request.options.headers.Authorization, "Bearer secret");
-  assert.equal(request.body.model, "GPT-Live-1.2");
-  assert.equal(request.body.temperature, 0);
-  assert.equal(result.status, "pass");
-  assert.equal(result.pass, true);
-  assert.equal(result.content, "OK");
-  assert.equal(result.usage.totalTokens, 9);
-});
-
-test("reports HTTP errors without throwing", async () => {
-  const result = await runModelCheck({
-    endpoint: "https://example.com/v1",
-    model: "GPT-Live-1.2",
-    testCase: MODEL_TESTS[0],
-    fetchImpl: async () => ({
-      ok: false,
-      status: 401,
-      statusText: "Unauthorized",
-      text: async () => JSON.stringify({ error: { message: "Invalid API key" } }),
-    }),
-  });
-
-  assert.equal(result.status, "error");
-  assert.equal(result.httpStatus, 401);
-  assert.equal(result.error, "Invalid API key");
-});
-
-test("fails validation when model ignores the requested format", () => {
-  const instruction = MODEL_TESTS.find((item) => item.id === "instruction");
-  const structured = MODEL_TESTS.find((item) => item.id === "structured");
-  const reasoning = MODEL_TESTS.find((item) => item.id === "reasoning");
-
-  assert.equal(instruction.validate('"ALPHA-7-BRAVO"').pass, false);
-  assert.equal(instruction.validate("ALPHA-7-BRAVO").pass, true);
-  assert.equal(structured.validate('```json\n{"status":"ok","score":7,"items":["a","b"]}\n```').pass, true);
-  assert.equal(structured.validate('{"status":"ok"}').pass, false);
-  assert.equal(reasoning.validate("答案是 23。").pass, true);
-  assert.equal(reasoning.validate("24").pass, false);
-});
-
-test("validates Chinese and coding probes", () => {
-  const chinese = MODEL_TESTS.find((item) => item.id === "chinese");
-  const coding = MODEL_TESTS.find((item) => item.id === "coding");
-
-  assert.equal(chinese.validate("缓存是存放热点数据以加速读取的临时存储。").pass, true);
-  assert.equal(chinese.validate("cache").pass, false);
+test("normalizes Live session endpoints without appending chat paths", () => {
   assert.equal(
-    coding.validate(
-      "function sumEven(numbers) { return numbers.reduce((sum, n) => n % 2 === 0 ? sum + n : sum, 0); }",
-    ).pass,
-    true,
+    normalizeSessionEndpoint("https://api.openai.com/v1"),
+    "https://api.openai.com/v1/live/sessions",
   );
   assert.equal(
-    coding.validate(
-      "function sumEven(numbers) { let total = 0; for (const n of numbers) { if (n % 2 === 0) total += n; } return total; }",
-    ).pass,
-    true,
+    normalizeSessionEndpoint("https://api.openai.com/v1/live/sessions/"),
+    "https://api.openai.com/v1/live/sessions",
   );
-  assert.equal(coding.validate("const sumEven = (n) => n;").pass, false);
+  assert.equal(
+    normalizeSessionEndpoint(
+      "https://resource.openai.azure.com/openai/v1",
+    ),
+    "https://resource.openai.azure.com/openai/v1/live/sessions",
+  );
+  assert.equal(
+    normalizeSessionEndpoint("https://proxy.example/live"),
+    "https://proxy.example/live",
+  );
+  assert.throws(
+    () => normalizeSessionEndpoint("wss://example.com/live"),
+    /http/,
+  );
 });
 
-test("summarizes results and builds history metadata", () => {
-  const results = [
-    { status: "pass", latencyMs: 100, usage: { totalTokens: 10 } },
-    { status: "pass", latencyMs: 140, usage: { totalTokens: 20 } },
-    { status: "fail", latencyMs: 120, usage: { totalTokens: 30 } },
-    { status: "error", latencyMs: 200, usage: { totalTokens: 0 } },
-  ];
-  assert.deepEqual(summarizeResults(results), {
-    total: 4,
-    passed: 2,
-    failed: 1,
-    errors: 1,
-    passRate: 50,
-    averageLatencyMs: 140,
-    totalTokens: 60,
-  });
+test("builds startup session configuration using speech_eagerness", () => {
   assert.deepEqual(
-    buildModelCheckHistoryMetadata({
-      endpoint: "https://example.com/v1",
+    buildSessionConfig({
       model: "GPT-Live-1.2",
-      results,
+      voice: "marin",
+      speechEagerness: "high",
+      instructions: "Be concise.",
     }),
     {
-      title: "GPT-Live-1.2 · https://example.com/v1",
-      summary: "2/4 通过 · 平均 140 ms",
+      model: "GPT-Live-1.2",
+      audio: { output: { voice: "marin" } },
+      speech_eagerness: "high",
+      delegation: { type: "client" },
+      instructions: "Be concise.",
+    },
+  );
+  assert.throws(
+    () => buildSessionConfig({ speechEagerness: "fast" }),
+    /speech_eagerness/,
+  );
+});
+
+test("builds WebRTC session creation payload with an SDP offer", () => {
+  const session = buildSessionConfig();
+  const body = buildWebRtcSessionRequest({ session, offerSdp: SDP });
+  assert.equal(body.transport.type, "webrtc");
+  assert.equal(body.transport.sdp, SDP);
+  assert.equal(body.session.model, "GPT-Live-1.2");
+  assert.throws(
+    () => buildWebRtcSessionRequest({ session, offerSdp: "" }),
+    /SDP offer/,
+  );
+});
+
+test("builds commentary and close events for a Live session", () => {
+  assert.deepEqual(buildCommentaryEvent("hello", "event-1"), {
+    type: "session.commentary.append",
+    event_id: "event-1",
+    delegation_id: null,
+    content: "hello",
+  });
+  assert.deepEqual(buildSessionCloseEvent(), {
+    type: "session.close",
+    event_id: "model-check-close",
+  });
+});
+
+test("parses Live events and extracts typed error messages", () => {
+  assert.deepEqual(parseLiveEvent('{"type":"session.started"}'), {
+    type: "session.started",
+  });
+  assert.throws(() => parseLiveEvent(""), /为空/);
+  assert.throws(() => parseLiveEvent("not json"), /JSON/);
+  assert.throws(() => parseLiveEvent('{"event":"bad"}'), /type/);
+  assert.equal(
+    extractEventError({
+      type: "error",
+      error: { code: "invalid_audio", message: "PCM16 must be even" },
+    }),
+    "invalid_audio: PCM16 must be even",
+  );
+  assert.equal(
+    extractEventError({ error: { type: "invalid_request_error" } }),
+    "invalid_request_error",
+  );
+  assert.equal(extractEventError({ error: "broken" }), "broken");
+});
+
+test("analyzes local and remote SDP media directions and codecs", () => {
+  const local = analyzeSdp(SDP);
+  assert.deepEqual(local.audio, {
+    present: true,
+    direction: "sendrecv",
+    codecs: ["OPUS"],
+  });
+  assert.deepEqual(local.video, {
+    present: true,
+    direction: "sendonly",
+    codecs: ["H264"],
+  });
+  assert.equal(canSendMedia(local.audio), true);
+  assert.equal(canReceiveMedia(local.audio), true);
+  assert.equal(canSendMedia(local.video), true);
+  assert.equal(canReceiveMedia(local.video), false);
+  assert.equal(canSendMedia({ present: true, direction: "recvonly" }), false);
+  assert.equal(canReceiveMedia({ present: true, direction: "recvonly" }), true);
+});
+
+test("normalizes transient running history checks as cancelled", () => {
+  const initial = createInitialChecks();
+  initial.handshake = {
+    ...initial.handshake,
+    status: "pass",
+    detail: "ready",
+  };
+  initial["voice-output"] = {
+    ...initial["voice-output"],
+    status: "running",
+    detail: "waiting",
+  };
+  const normalized = normalizeStableChecks(initial);
+  assert.equal(normalized.handshake.status, "pass");
+  assert.equal(normalized["voice-output"].status, "cancelled");
+  assert.equal(normalized["voice-output"].detail, "会话在检测完成前已结束");
+  assert.equal(isAllowedHistoryCheck(normalized.handshake), true);
+  assert.equal(
+    isAllowedHistoryCheck(normalized["voice-output"]),
+    true,
+  );
+  assert.equal(
+    isAllowedHistoryCheck({
+      status: "error",
+      detail: "会话接口返回 HTTP 401",
+    }),
+    true,
+  );
+  assert.equal(
+    isAllowedHistoryCheck({ status: "pending", detail: "等待会话" }),
+    false,
+  );
+});
+
+test("formats session usage and history metadata", () => {
+  assert.equal(formatUsage({ seconds: 0 }), "0 秒");
+  assert.equal(formatUsage({ seconds: 128 }), "2 分 8 秒");
+  const checks = createInitialChecks();
+  checks.handshake.status = "pass";
+  checks["voice-output"].status = "pass";
+  assert.deepEqual(
+    buildModelCheckHistoryMetadata({
+      endpoint: "https://api.openai.com/v1/live/sessions",
+      model: "GPT-Live-1.2",
+      checks,
+    }),
+    {
+      title: "GPT-Live-1.2 · WebRTC",
+      summary:
+        "2/6 项通过 · https://api.openai.com/v1/live/sessions",
     },
   );
 });
