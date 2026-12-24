@@ -28,6 +28,7 @@ import {
   buildCommentaryEvent,
   buildModelCheckHistoryMetadata,
   buildQwenResponseCreate,
+  buildQwenUserMessage,
   buildSessionCloseEvent,
   buildSessionUpdate,
   buildWebRtcSessionRequest,
@@ -400,14 +401,28 @@ export default function ModelCheck() {
     return true;
   }
 
+  function sendQwenPrompt(active, content, prefix) {
+    if (active.preset.protocol !== "qwen-omni") return false;
+    const sent = sendEvent(
+      active,
+      buildQwenUserMessage(content, makeEventId(`${prefix}-input`)),
+    );
+    if (!sent) return false;
+    return sendEvent(
+      active,
+      buildQwenResponseCreate(makeEventId(`${prefix}-response`)),
+    );
+  }
+
   function startQwenInstructions(active) {
     if (active.preset.protocol !== "qwen-omni") return;
-    if (!sendEvent(active, buildQwenResponseCreate(makeEventId("voice")))) {
+    if (!sendQwenPrompt(active, VOICE_PROMPT, "voice")) {
       window.setTimeout(() => {
         if (!active.disposed && !active.voicePromptSent) {
-          active.voicePromptSent = sendEvent(
+          active.voicePromptSent = sendQwenPrompt(
             active,
-            buildQwenResponseCreate(makeEventId("voice")),
+            VOICE_PROMPT,
+            "voice",
           );
         }
       }, 500);
@@ -589,7 +604,7 @@ export default function ModelCheck() {
         active.voicePromptSent
       ) {
         active.videoPromptSent = true;
-        sendEvent(active, buildQwenResponseCreate(makeEventId("video")));
+        sendQwenPrompt(active, VIDEO_PROMPT, "video");
       }
       return;
     }

@@ -288,6 +288,20 @@ export function buildSessionCloseEvent(eventId = "model-check-close") {
   return { type: "session.close", event_id: eventId };
 }
 
+export function buildQwenUserMessage(content, eventId = "model-check-input") {
+  const text = String(content || "").trim();
+  if (!text) throw new Error("输入内容不能为空。");
+  return {
+    type: "conversation.item.create",
+    event_id: eventId,
+    item: {
+      type: "message",
+      role: "user",
+      content: [{ type: "input_text", text }],
+    },
+  };
+}
+
 export function buildQwenResponseCreate(eventId = "model-check-response") {
   return { type: "response.create", event_id: eventId };
 }

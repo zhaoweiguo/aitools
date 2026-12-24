@@ -5,6 +5,7 @@ import {
   buildCommentaryEvent,
   buildModelCheckHistoryMetadata,
   buildQwenResponseCreate,
+  buildQwenUserMessage,
   buildSessionCloseEvent,
   buildSessionUpdate,
   buildWebRtcSessionRequest,
@@ -178,6 +179,15 @@ test("builds Qwen and GPT-Session event payloads", () => {
   assert.deepEqual(buildSessionCloseEvent(), {
     type: "session.close",
     event_id: "model-check-close",
+  });
+  assert.deepEqual(buildQwenUserMessage("你好", "input-1"), {
+    type: "conversation.item.create",
+    event_id: "input-1",
+    item: {
+      type: "message",
+      role: "user",
+      content: [{ type: "input_text", text: "你好" }],
+    },
   });
   assert.deepEqual(buildQwenResponseCreate("resp-1"), {
     type: "response.create",
