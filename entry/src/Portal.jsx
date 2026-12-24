@@ -93,11 +93,11 @@ const TOOLS = [
     title: "Model Check",
     category: "Live model evaluation",
     description:
-      "建立真实 Live 会话，验证全双工语音、语音输入与实时摄像头视频输入是否可用。",
+      "建立真实实时会话，验证 GPT-Live-1.2 与 Qwen3.8-Omni-Realtime 的语音、转写和摄像头视频能力。",
     href: "/model-check/",
     icon: Gauge,
     tone: "violet",
-    tags: ["GPT-Live-1.2", "实时语音", "视频输入", "WebRTC"],
+    tags: ["GPT-Live-1.2", "Qwen Omni", "实时音视频", "WebRTC"],
   },
 ];
 
@@ -269,7 +269,7 @@ function ModelCheckPreview() {
     <div className="preview-stage mc-preview" aria-hidden="true">
       <div className="preview-topline">
         <span className="window-dots"><i /><i /><i /></span>
-        <span>GPT-Live-1.2 · WebRTC</span>
+        <span>GPT-Live · Qwen Omni</span>
         <span className="preview-model-pass">LIVE</span>
       </div>
       <div className="mc-preview-score">

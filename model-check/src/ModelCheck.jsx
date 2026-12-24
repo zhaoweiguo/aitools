@@ -27,24 +27,28 @@ import {
   analyzeSdp,
   buildCommentaryEvent,
   buildModelCheckHistoryMetadata,
+  buildQwenResponseCreate,
   buildSessionCloseEvent,
-  buildSessionConfig,
+  buildSessionUpdate,
   buildWebRtcSessionRequest,
   canReceiveMedia,
   canSendMedia,
   CHECK_DEFINITIONS,
   createInitialChecks,
-  DEFAULT_MODEL,
-  DEFAULT_VOICE,
-  DEFAULT_WEBRTC_ENDPOINT,
   EAGERNESS_OPTIONS,
   extractEventError,
+  extractUsage,
   formatUsage,
+  getEventSummary,
+  getModelPreset,
   isAllowedHistoryCheck,
   LIVE_HISTORY_VERSION,
+  makeEventId,
+  MODEL_PRESETS,
   normalizeSessionEndpoint,
   normalizeStableChecks,
   parseLiveEvent,
+  parseWebRtcAnswer,
 } from "./model-utils.js";
 
 const STATUS_LABELS = {
@@ -106,26 +110,29 @@ function waitForIceGathering(pc, signal, timeoutMs = 2500) {
   });
 }
 
-function preferH264(pc) {
+function preferCodec(pc, kind, preferredCodec) {
   if (
     typeof RTCRtpSender === "undefined" ||
     !RTCRtpSender.getCapabilities
   ) {
     return false;
   }
-  const capabilities = RTCRtpSender.getCapabilities("video");
-  const h264 = (capabilities?.codecs || []).filter((codec) =>
-    /^video\/h264$/i.test(codec.mimeType),
+  const capabilities = RTCRtpSender.getCapabilities(kind);
+  const codecs = capabilities?.codecs || [];
+  if (!codecs.length) return true;
+  const preferred = codecs.filter((codec) =>
+    new RegExp(`^${kind}/${preferredCodec}$`, "i").test(codec.mimeType),
   );
-  if (!h264.length) return false;
-
+  const selected = preferred.length ? preferred : codecs;
   const transceiver = pc.getTransceivers().find(
-    (item) => item.sender?.track?.kind === "video",
+    (item) =>
+      item.sender?.track?.kind === kind ||
+      item.receiver?.track?.kind === kind,
   );
   if (transceiver?.setCodecPreferences) {
-    transceiver.setCodecPreferences(h264);
+    transceiver.setCodecPreferences(selected);
   }
-  return true;
+  return preferred.length > 0;
 }
 
 function disposeSession(active) {
@@ -136,17 +143,20 @@ function disposeSession(active) {
   active.timers = [];
   active.cancelled = true;
 
-  if (active.dataChannel?.readyState === "open") {
+  if (
+    active.preset.protocol === "gpt-live" &&
+    active.dataChannel?.readyState === "open"
+  ) {
     try {
       active.dataChannel.send(JSON.stringify(buildSessionCloseEvent()));
     } catch {
       // Closing the transport still releases the session.
     }
   }
+  active.channels?.forEach((channel) => channel.close());
   active.dataChannel?.close();
   active.pc?.close();
   active.stream?.getTracks().forEach((track) => track.stop());
-  active.audioContext?.close?.().catch?.(() => {});
 }
 
 function appendTranscript(previous, delta) {
@@ -154,16 +164,18 @@ function appendTranscript(previous, delta) {
 }
 
 export default function ModelCheck() {
-  const [endpoint, setEndpoint] = useState(DEFAULT_WEBRTC_ENDPOINT);
-  const [model, setModel] = useState(DEFAULT_MODEL);
-  const [voice, setVoice] = useState(DEFAULT_VOICE);
+  const initialPreset = getModelPreset("gpt-live-1.2");
+  const [presetId, setPresetId] = useState(initialPreset.id);
+  const [endpoint, setEndpoint] = useState(initialPreset.endpoint);
+  const [model, setModel] = useState(initialPreset.model);
+  const [voice, setVoice] = useState(initialPreset.voice);
   const [speechEagerness, setSpeechEagerness] = useState("medium");
   const [apiKey, setApiKey] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [includeVideo, setIncludeVideo] = useState(true);
   const [checks, setChecks] = useState(createInitialChecks);
   const [events, setEvents] = useState([]);
-  const [usage, setUsage] = useState({ seconds: 0 });
+  const [usage, setUsage] = useState({ seconds: 0, totalTokens: 0 });
   const [running, setRunning] = useState(false);
   const [startedOnce, setStartedOnce] = useState(false);
   const [formError, setFormError] = useState("");
@@ -177,10 +189,12 @@ export default function ModelCheck() {
   const activeSessionRef = useRef(null);
   const audioElementRef = useRef(null);
   const videoElementRef = useRef(null);
+  const preset = getModelPreset(presetId);
 
   const historySnapshot = useMemo(
     () => ({
       schemaVersion: LIVE_HISTORY_VERSION,
+      presetId,
       endpoint,
       model,
       voice,
@@ -188,7 +202,15 @@ export default function ModelCheck() {
       includeVideo,
       checks,
     }),
-    [endpoint, model, voice, speechEagerness, includeVideo, checks],
+    [
+      presetId,
+      endpoint,
+      model,
+      voice,
+      speechEagerness,
+      includeVideo,
+      checks,
+    ],
   );
   const history = useToolHistory({
     toolId: "model-check",
@@ -203,16 +225,18 @@ export default function ModelCheck() {
     onRestore: (payload = {}) => {
       closeActiveSession(false);
       if (payload.schemaVersion !== LIVE_HISTORY_VERSION) {
-        setEndpoint(DEFAULT_WEBRTC_ENDPOINT);
-        setModel(DEFAULT_MODEL);
-        setVoice(DEFAULT_VOICE);
+        const fallback = getModelPreset("gpt-live-1.2");
+        setPresetId(fallback.id);
+        setEndpoint(fallback.endpoint);
+        setModel(fallback.model);
+        setVoice(fallback.voice);
         setSpeechEagerness("medium");
         setIncludeVideo(true);
         setApiKey("");
         setShowKey(false);
         setChecks(createInitialChecks());
         setEvents([]);
-        setUsage({ seconds: 0 });
+        setUsage({ seconds: 0, totalTokens: 0 });
         setStartedOnce(false);
         setFormError("");
         setTransportError("");
@@ -224,9 +248,11 @@ export default function ModelCheck() {
         setCameraOn(false);
         return;
       }
-      setEndpoint(payload.endpoint || DEFAULT_WEBRTC_ENDPOINT);
-      setModel(payload.model || DEFAULT_MODEL);
-      setVoice(payload.voice || DEFAULT_VOICE);
+      const restoredPreset = getModelPreset(payload.presetId);
+      setPresetId(restoredPreset.id);
+      setEndpoint(payload.endpoint || restoredPreset.endpoint);
+      setModel(payload.model || restoredPreset.model);
+      setVoice(payload.voice || restoredPreset.voice);
       setSpeechEagerness(
         EAGERNESS_OPTIONS.some((item) => item.id === payload.speechEagerness)
           ? payload.speechEagerness
@@ -248,7 +274,7 @@ export default function ModelCheck() {
         ),
       });
       setEvents([]);
-      setUsage({ seconds: 0 });
+      setUsage({ seconds: 0, totalTokens: 0 });
       setStartedOnce(Boolean(Object.keys(restored).length));
       setFormError("");
       setTransportError("");
@@ -265,7 +291,7 @@ export default function ModelCheck() {
       setShowKey(false);
       setChecks(createInitialChecks());
       setEvents([]);
-      setUsage({ seconds: 0 });
+      setUsage({ seconds: 0, totalTokens: 0 });
       setStartedOnce(false);
       setFormError("");
       setTransportError("");
@@ -291,6 +317,29 @@ export default function ModelCheck() {
     audioElementRef.current.play().catch(() => setAudioBlocked(true));
   }, [remoteAudio]);
 
+  useEffect(() => {
+    const active = activeSessionRef.current;
+    if (!active || active.disposed) return;
+    if (
+      !active.started ||
+      active.dataChannel?.readyState !== "open"
+    ) {
+      return;
+    }
+    if (
+      active.preset.protocol === "gpt-live" &&
+      includeVideo &&
+      active.videoSend &&
+      !active.videoPromptSent
+    ) {
+      active.videoPromptSent = true;
+      sendEvent(
+        active,
+        buildCommentaryEvent(VIDEO_PROMPT, "model-check-video"),
+      );
+    }
+  }, [includeVideo, running]);
+
   useEffect(
     () => () => {
       const active = activeSessionRef.current;
@@ -310,23 +359,13 @@ export default function ModelCheck() {
   }
 
   function recordEvent(event) {
-    const type = event.type || "unknown";
-    let summary = type;
-    if (type === "session.output_transcript.delta") {
-      summary = event.delta || "";
-    } else if (type === "session.input_transcript.delta") {
-      summary = event.delta || "";
-    } else if (type === "error") {
-      summary = extractEventError(event);
-    } else if (type === "session.started") {
-      summary = event.session?.id
-        ? `会话 ${event.session.id}`
-        : event.session?.model || "会话已启动";
-    }
-
     setEvents((current) => [
       ...current.slice(-79),
-      { type, at: Date.now(), summary },
+      {
+        type: event.type || "unknown",
+        at: Date.now(),
+        summary: getEventSummary(event),
+      },
     ]);
   }
 
@@ -349,7 +388,7 @@ export default function ModelCheck() {
     setCameraOn(false);
   }
 
-  function sendCommentary(active, content, eventId) {
+  function sendEvent(active, event) {
     if (
       !active ||
       active.disposed ||
@@ -357,34 +396,233 @@ export default function ModelCheck() {
     ) {
       return false;
     }
-    active.dataChannel.send(
-      JSON.stringify(buildCommentaryEvent(content, eventId)),
-    );
+    active.dataChannel.send(JSON.stringify(event));
     return true;
   }
 
-  function handleServerEvent(active, event) {
-    if (!active || active.disposed) return;
-    recordEvent(event);
+  function startQwenInstructions(active) {
+    if (active.preset.protocol !== "qwen-omni") return;
+    if (!sendEvent(active, buildQwenResponseCreate(makeEventId("voice")))) {
+      window.setTimeout(() => {
+        if (!active.disposed && !active.voicePromptSent) {
+          active.voicePromptSent = sendEvent(
+            active,
+            buildQwenResponseCreate(makeEventId("voice")),
+          );
+        }
+      }, 500);
+      return;
+    }
+    active.voicePromptSent = true;
+  }
 
-    if (event.type === "session.started") {
+  function handleQwenEvent(active, event) {
+    if (event.type === "session.created") {
+      active.sessionCreated = true;
+      active.sessionId = event.session?.id || active.sessionId;
+      if (!active.updateSent) {
+        active.updateSent = true;
+        const sendUpdate = () => {
+          if (active.disposed || active.dataChannel?.readyState !== "open") {
+            return;
+          }
+          sendEvent(active, active.sessionUpdate);
+        };
+        if (!sendEvent(active, active.sessionUpdate)) {
+          active.timers.push(window.setTimeout(sendUpdate, 300));
+        }
+      }
+      return;
+    }
+
+    if (event.type === "session.updated") {
       active.started = true;
+      active.modelReady = true;
       patchCheck("handshake", {
         status: "pass",
-        detail: `会话 ${event.session?.id || "已创建"} 已启动`,
+        detail: `会话 ${active.sessionId || "已创建"} 配置已生效`,
+      });
+      const tracks = active.stream?.getTracks() || [];
+      Promise.all(
+        tracks.map((track) => {
+          const sender = active.senders?.get(track.kind);
+          return sender?.replaceTrack ? sender.replaceTrack(track) : null;
+        }),
+      )
+        .then(() => {
+          if (active.disposed) return;
+          if (active.audioSend) {
+            patchCheck("voice-input", {
+              status: "pass",
+              detail: "麦克风音频轨道已挂载",
+            });
+          }
+          if (active.videoSend) {
+            patchCheck("video-input", {
+              status: "pass",
+              detail: `${active.preset.videoCodec} 摄像头视频轨道已挂载`,
+            });
+          }
+          if (active.audioReceive) {
+            patchCheck("voice-output", {
+              status: "pass",
+              detail: "服务端已协商语音输出通道",
+            });
+          }
+          if (active.audioSend && active.audioReceive) {
+            patchCheck("duplex", {
+              status: "pass",
+              detail: "音频发送与接收通道均已协商",
+            });
+          }
+          startQwenInstructions(active);
+        })
+        .catch((error) =>
+          failActiveSession(
+            active,
+            error instanceof Error ? error.message : "无法挂载媒体轨道。",
+          ),
+        );
+      return;
+    }
+
+    if (event.type === "response.created") {
+      patchCheck("voice-output", {
+        status: "pass",
+        detail: "模型已开始生成实时语音响应",
+      });
+      return;
+    }
+
+    if (
+      event.type === "response.audio_transcript.delta" ||
+      event.type === "response.text.delta"
+    ) {
+      setChecks((current) => ({
+        ...current,
+        "output-transcript": {
+          ...current["output-transcript"],
+          status: "pass",
+          detail: "收到模型输出文本",
+          transcript: appendTranscript(
+            current["output-transcript"]?.transcript,
+            event.delta,
+          ),
+        },
+      }));
+      return;
+    }
+
+    if (event.type === "response.audio_transcript.done") {
+      setChecks((current) => ({
+        ...current,
+        "output-transcript": {
+          ...current["output-transcript"],
+          status: "pass",
+          detail: "收到完整的模型输出转写",
+          transcript: event.transcript || current["output-transcript"]?.transcript,
+        },
+      }));
+      return;
+    }
+
+    if (event.type === "response.text.done") {
+      setChecks((current) => ({
+        ...current,
+        "output-transcript": {
+          ...current["output-transcript"],
+          status: "pass",
+          detail: "收到完整的模型文本输出",
+          transcript: event.text || current["output-transcript"]?.transcript,
+        },
+      }));
+      return;
+    }
+
+    if (
+      event.type ===
+      "conversation.item.input_audio_transcription.delta"
+    ) {
+      setChecks((current) => ({
+        ...current,
+        "voice-input": {
+          ...current["voice-input"],
+          transcript: appendTranscript(
+            current["voice-input"]?.transcript,
+            event.stash || event.text || "",
+          ),
+        },
+      }));
+      return;
+    }
+
+    if (
+      event.type ===
+      "conversation.item.input_audio_transcription.completed"
+    ) {
+      setChecks((current) => ({
+        ...current,
+        "voice-input": {
+          ...current["voice-input"],
+          transcript:
+            event.transcript || current["voice-input"]?.transcript,
+        },
+      }));
+      return;
+    }
+
+    if (event.type === "input_audio_buffer.speech_started") {
+      patchCheck("voice-input", {
+        status: "pass",
+        detail: "服务端检测到麦克风语音输入",
+      });
+      return;
+    }
+
+    if (event.type === "response.done") {
+      const nextUsage = extractUsage(event);
+      if (nextUsage) setUsage(nextUsage);
+      if (
+        includeVideo &&
+        active.videoSend &&
+        !active.videoPromptSent &&
+        active.voicePromptSent
+      ) {
+        active.videoPromptSent = true;
+        sendEvent(active, buildQwenResponseCreate(makeEventId("video")));
+      }
+      return;
+    }
+
+    if (event.type === "error") {
+      failActiveSession(active, extractEventError(event));
+    }
+  }
+
+  function handleGptEvent(active, event) {
+    if (event.type === "session.started") {
+      active.started = true;
+      active.sessionId = event.session?.id || active.sessionId;
+      patchCheck("handshake", {
+        status: "pass",
+        detail: `会话 ${active.sessionId || "已创建"} 已启动`,
       });
       if (!active.voicePromptSent) {
-        active.voicePromptSent = sendCommentary(
+        active.voicePromptSent = sendEvent(
           active,
-          VOICE_PROMPT,
-          "model-check-voice",
+          buildCommentaryEvent(
+            VOICE_PROMPT,
+            "model-check-voice",
+          ),
         );
       }
       if (includeVideo && active.videoSend && !active.videoPromptSent) {
-        active.videoPromptSent = sendCommentary(
+        active.videoPromptSent = sendEvent(
           active,
-          VIDEO_PROMPT,
-          "model-check-video",
+          buildCommentaryEvent(
+            VIDEO_PROMPT,
+            "model-check-video",
+          ),
         );
       }
       return;
@@ -421,18 +659,15 @@ export default function ModelCheck() {
     }
 
     if (event.type === "session.commentary.appended") {
-      if (includeVideo && active.videoSend && !active.videoPromptSent) {
-        active.videoPromptSent = sendCommentary(
-          active,
-          VIDEO_PROMPT,
-          "model-check-video",
-        );
-      }
       return;
     }
 
-    if (event.type === "session.usage.updated" || event.type === "session.closed") {
-      if (event.usage) setUsage(event.usage);
+    if (
+      event.type === "session.usage.updated" ||
+      event.type === "session.closed"
+    ) {
+      const nextUsage = extractUsage(event);
+      if (nextUsage) setUsage(nextUsage);
       if (event.type === "session.closed" && !active.cancelled) {
         failActiveSession(
           active,
@@ -447,14 +682,79 @@ export default function ModelCheck() {
     }
   }
 
-  async function startSession() {
-    if (activeSessionRef.current) return;
+  function handleServerEvent(active, event, channel) {
+    if (!active || active.disposed) return;
+    if (
+      channel &&
+      ["session.created", "session.started"].includes(event.type)
+    ) {
+      active.dataChannel = channel;
+    }
+    recordEvent(event);
+    if (event.type === "error") {
+      failActiveSession(active, extractEventError(event));
+      return;
+    }
+    const nextUsage = extractUsage(event);
+    if (nextUsage) setUsage(nextUsage);
+    if (active.preset.protocol === "qwen-omni") {
+      handleQwenEvent(active, event);
+    } else {
+      handleGptEvent(active, event);
+    }
+  }
 
-    let sessionConfig;
+  function bindDataChannel(active, channel) {
+    active.channels.add(channel);
+    channel.addEventListener("message", ({ data }) => {
+      try {
+        handleServerEvent(active, parseLiveEvent(data), channel);
+      } catch (error) {
+        failActiveSession(
+          active,
+          error instanceof Error ? error.message : "无法解析 Live 事件。",
+        );
+      }
+    });
+    channel.addEventListener("close", () => {
+      active.channels.delete(channel);
+      if (
+        !active.disposed &&
+        !active.cancelled &&
+        channel === active.dataChannel &&
+        active === activeSessionRef.current
+      ) {
+        failActiveSession(active, "事件数据通道已关闭。");
+      }
+    });
+    if (channel.readyState === "open") {
+      patchCheck("handshake", {
+        status: active.started ? "pass" : "running",
+        detail: active.started
+          ? "事件数据通道已打开"
+          : "数据通道已打开，等待会话初始化",
+      });
+    } else {
+      channel.addEventListener("open", () => {
+        if (active.disposed) return;
+        patchCheck("handshake", {
+          status: active.started ? "pass" : "running",
+          detail: active.started
+            ? "事件数据通道已打开"
+            : "数据通道已打开，等待会话初始化",
+        });
+      });
+    }
+  }
+
+  async function updateSessionConfig() {
+    const current = getModelPreset(presetId);
     let url;
+    let sessionUpdate;
     try {
-      url = normalizeSessionEndpoint(endpoint);
-      sessionConfig = buildSessionConfig({
+      url = normalizeSessionEndpoint(endpoint, current.protocol);
+      sessionUpdate = buildSessionUpdate({
+        protocol: current.protocol,
         model,
         voice,
         speechEagerness,
@@ -463,20 +763,35 @@ export default function ModelCheck() {
       });
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "配置有误。");
-      return;
+      return null;
     }
+    return { current, url, sessionUpdate };
+  }
+
+  async function startSession() {
+    if (activeSessionRef.current) return;
+
+    const config = await updateSessionConfig();
+    if (!config) return;
+    const { current, url, sessionUpdate } = config;
+
     if (!navigator.mediaDevices?.getUserMedia) {
       setFormError("当前浏览器不支持麦克风和摄像头访问。");
       return;
     }
 
     const active = {
+      preset: current,
       controller: new AbortController(),
       timers: [],
       disposed: false,
       cancelled: false,
       started: false,
       voicePromptSent: false,
+      videoPromptSent: false,
+      sessionUpdate,
+      channels: new Set(),
+      senders: new Map(),
     };
     activeSessionRef.current = active;
 
@@ -485,7 +800,7 @@ export default function ModelCheck() {
     setStartedOnce(true);
     setRunning(true);
     setEvents([]);
-    setUsage({ seconds: 0 });
+    setUsage({ seconds: 0, totalTokens: 0 });
     setAudioBlocked(false);
     setChecks({
       ...createInitialChecks(),
@@ -501,7 +816,15 @@ export default function ModelCheck() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: true,
-        video: includeVideo ? { facingMode: "user" } : false,
+        video: includeVideo
+          ? current.protocol === "qwen-omni"
+            ? {
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 2, max: 2 },
+              }
+            : { facingMode: "user" }
+          : false,
       });
       if (active.disposed) {
         stream.getTracks().forEach((track) => track.stop());
@@ -512,51 +835,58 @@ export default function ModelCheck() {
       setMicrophoneOn(stream.getAudioTracks().some((track) => track.enabled));
       setCameraOn(stream.getVideoTracks().length > 0);
 
-      const pc = new RTCPeerConnection();
+      const pc = new RTCPeerConnection({
+        iceServers: current.protocol === "qwen-omni" ? [] : undefined,
+      });
       active.pc = pc;
-      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+      const remoteStream = new MediaStream();
+      active.remoteStream = remoteStream;
 
-      const hasVideo = stream.getVideoTracks().length > 0;
-      if (includeVideo && !hasVideo) {
-        throw new Error("没有得到摄像头视频轨道。");
-      }
-      if (includeVideo && !preferH264(pc)) {
-        throw new Error("当前浏览器不支持 H.264 视频编码，无法发送 GPT-Live 视频输入。");
+      if (current.protocol === "qwen-omni") {
+        if (includeVideo) {
+          const audioTransceiver = pc.addTransceiver("audio", {
+            direction: "sendrecv",
+          });
+          const videoTransceiver = pc.addTransceiver("video", {
+            direction: "sendonly",
+          });
+          active.senders.set("audio", audioTransceiver.sender);
+          active.senders.set("video", videoTransceiver.sender);
+        } else {
+          const audioTransceiver = pc.addTransceiver("audio", {
+            direction: "sendrecv",
+          });
+          active.senders.set("audio", audioTransceiver.sender);
+        }
+        if (includeVideo) {
+          preferCodec(pc, "video", current.videoCodec);
+        }
+      } else {
+        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+        const hasVideo = stream.getVideoTracks().length > 0;
+        if (includeVideo && !hasVideo) {
+          throw new Error("没有得到摄像头视频轨道。");
+        }
+        if (includeVideo) {
+          if (!preferCodec(pc, "video", current.videoCodec)) {
+            throw new Error(
+              `当前浏览器不支持 ${current.videoCodec} 视频编码，无法发送视频输入。`,
+            );
+          }
+        }
       }
 
       const dataChannel = pc.createDataChannel("oai-events");
       active.dataChannel = dataChannel;
-      active.remoteStream = new MediaStream();
-
-      dataChannel.addEventListener("open", () => {
-        if (active.disposed) return;
-        patchCheck("handshake", {
-          status: active.started ? "pass" : "running",
-          detail: active.started
-            ? "oai-events 数据通道已打开"
-            : "数据通道已打开，等待 session.started",
-        });
-      });
-      dataChannel.addEventListener("message", ({ data }) => {
-        try {
-          handleServerEvent(active, parseLiveEvent(data));
-        } catch (error) {
-          failActiveSession(
-            active,
-            error instanceof Error ? error.message : "无法解析 Live 事件。",
-          );
-        }
-      });
-      dataChannel.addEventListener("close", () => {
-        if (!active.disposed && !active.cancelled && active === activeSessionRef.current) {
-          failActiveSession(active, "oai-events 数据通道已关闭。");
-        }
-      });
+      pc.ondatachannel = ({ channel }) => {
+        bindDataChannel(active, channel);
+      };
+      bindDataChannel(active, dataChannel);
 
       pc.ontrack = (trackEvent) => {
         if (active.disposed) return;
-        active.remoteStream.addTrack(trackEvent.track);
-        setRemoteAudio(active.remoteStream);
+        remoteStream.addTrack(trackEvent.track);
+        setRemoteAudio(remoteStream);
         if (trackEvent.track.kind === "audio") {
           patchCheck("voice-output", {
             status: "pass",
@@ -568,42 +898,55 @@ export default function ModelCheck() {
         if (active.disposed) return;
         if (pc.connectionState === "failed") {
           failActiveSession(active, "WebRTC 连接失败。");
+        } else if (
+          current.protocol === "qwen-omni" &&
+          pc.connectionState === "connected" &&
+          active.started
+        ) {
+          patchCheck("handshake", {
+            status: "pass",
+            detail: "WebRTC 与事件通道均已连接",
+          });
         }
       };
 
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      await waitForIceGathering(pc, active.controller.signal);
-      const localSdp =
-        pc.localDescription?.sdp || offer.sdp || "";
+      await waitForIceGathering(
+        pc,
+        active.controller.signal,
+        current.iceGatherTimeoutMs,
+      );
+      const localSdp = pc.localDescription?.sdp || offer.sdp || "";
       const local = analyzeSdp(localSdp);
       if (!local.audio.present) {
         throw new Error("WebRTC offer 中没有音频媒体段。");
       }
-      if (includeVideo) {
-        if (!local.video.present || !local.video.codecs.includes("H264")) {
-          throw new Error("WebRTC offer 中没有启用 H.264 视频媒体段。");
-        }
+      if (includeVideo && !local.video.present) {
+        throw new Error("WebRTC offer 中没有视频媒体段。");
       }
 
       patchCheck("handshake", {
         status: "running",
-        detail: "正在创建 Live 会话并交换 SDP",
+        detail:
+          current.protocol === "qwen-omni"
+            ? "正在交换 SDP 并等待 session.created"
+            : "正在创建 Live 会话并交换 SDP",
+      });
+      const request = buildWebRtcSessionRequest({
+        protocol: current.protocol,
+        session: current.protocol === "gpt-live" ? sessionUpdate : undefined,
+        offerSdp: localSdp,
       });
       const response = await fetch(url, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          ...request.headers,
           ...(apiKey.trim()
             ? { Authorization: `Bearer ${apiKey.trim()}` }
             : {}),
         },
-        body: JSON.stringify(
-          buildWebRtcSessionRequest({
-            session: sessionConfig,
-            offerSdp: localSdp,
-          }),
-        ),
+        body: request.body,
         signal: active.controller.signal,
       });
       const bodyText = await response.text();
@@ -614,16 +957,11 @@ export default function ModelCheck() {
         );
       }
 
-      let body;
-      try {
-        body = JSON.parse(bodyText);
-      } catch {
-        throw new Error("会话接口返回的内容不是合法 JSON。");
-      }
-      if (!body?.transport?.sdp) {
-        throw new Error("会话接口响应中没有 SDP answer。");
-      }
-      const remote = analyzeSdp(body.transport.sdp);
+      const answer = parseWebRtcAnswer({
+        protocol: current.protocol,
+        bodyText,
+      });
+      const remote = analyzeSdp(answer.answerSdp);
       const audioSend =
         canSendMedia(local.audio) && canReceiveMedia(remote.audio);
       const audioReceive =
@@ -631,23 +969,27 @@ export default function ModelCheck() {
       const videoSend =
         includeVideo &&
         canSendMedia(local.video) &&
-        canReceiveMedia(remote.video) &&
-        local.video.codecs.includes("H264") &&
-        remote.video.codecs.includes("H264");
+        canReceiveMedia(remote.video);
 
-      await pc.setRemoteDescription({ type: "answer", sdp: body.transport.sdp });
-      active.sessionId = body.session?.id || "";
+      await pc.setRemoteDescription({
+        type: "answer",
+        sdp: answer.answerSdp,
+      });
+      active.sessionId = answer.sessionId;
+      active.audioSend = audioSend;
+      active.audioReceive = audioReceive;
+      active.videoSend = videoSend;
 
-      if (audioSend) {
+      if (audioSend && current.protocol === "gpt-live") {
         patchCheck("voice-input", {
           status: "pass",
           detail: "麦克风音频轨道已发送",
         });
       }
-      if (videoSend) {
+      if (videoSend && current.protocol === "gpt-live") {
         patchCheck("video-input", {
           status: "pass",
-          detail: "H.264 摄像头视频轨道已被服务端接受",
+          detail: `${current.videoCodec} 摄像头视频轨道已被服务端接受`,
         });
       } else if (!includeVideo) {
         patchCheck("video-input", {
@@ -655,7 +997,6 @@ export default function ModelCheck() {
           detail: "视频检测已关闭",
         });
       }
-
       if (audioSend && audioReceive) {
         patchCheck("duplex", {
           status: "pass",
@@ -666,19 +1007,15 @@ export default function ModelCheck() {
       active.timers.push(
         window.setTimeout(() => {
           if (!active.started && !active.disposed) {
-            failActiveSession(active, "等待 session.started 超时。");
+            failActiveSession(
+              active,
+              current.protocol === "qwen-omni"
+                ? "等待 session.created / session.updated 超时。"
+                : "等待 session.started 超时。",
+            );
           }
-        }, 10000),
+        }, 12000),
       );
-
-      active.videoSend = videoSend;
-      if (includeVideo && videoSend && active.started) {
-        active.videoPromptSent = sendCommentary(
-          active,
-          VIDEO_PROMPT,
-          "model-check-video",
-        );
-      }
     } catch (error) {
       if (active.disposed) return;
       const message =
@@ -704,7 +1041,7 @@ export default function ModelCheck() {
       {
         type: "session.close.requested",
         at: Date.now(),
-        summary: "已结束当前 Live 会话",
+        summary: "已结束当前实时会话",
       },
     ]);
     setRunning(false);
@@ -731,7 +1068,7 @@ export default function ModelCheck() {
     closeActiveSession(false);
     setChecks(createInitialChecks());
     setEvents([]);
-    setUsage({ seconds: 0 });
+    setUsage({ seconds: 0, totalTokens: 0 });
     setStartedOnce(false);
     setFormError("");
     setTransportError("");
@@ -741,6 +1078,21 @@ export default function ModelCheck() {
     setRemoteAudio(null);
     setMicrophoneOn(false);
     setCameraOn(false);
+  }
+
+  function selectPreset(nextId) {
+    if (running) return;
+    const next = getModelPreset(nextId);
+    setPresetId(next.id);
+    setEndpoint(next.endpoint);
+    setModel(next.model);
+    setVoice(next.voice);
+    setChecks(createInitialChecks());
+    setEvents([]);
+    setUsage({ seconds: 0, totalTokens: 0 });
+    setStartedOnce(false);
+    setFormError("");
+    setTransportError("");
   }
 
   function toggleMicrophone() {
@@ -761,6 +1113,7 @@ export default function ModelCheck() {
     setCameraOn(next);
   }
 
+  const isQwen = preset.protocol === "qwen-omni";
   const values = Object.values(checks);
   const passed = values.filter((item) => item.status === "pass").length;
   const failed = values.filter((item) => item.status === "fail").length;
@@ -810,10 +1163,9 @@ export default function ModelCheck() {
         <div className="mc-title-row">
           <div>
             <span className="mc-eyebrow">LIVE MODEL / REAL-TIME VOICE &amp; VIDEO</span>
-            <h1>GPT-Live-1.2 能力验证</h1>
+            <h1>实时语音视频模型验证</h1>
             <p>
-              通过真实的 Live 会话验证全双工语音、实时语音输入与摄像头视频输入。
-              它不是单轮文本模型，不通过 Chat Completions 检测。
+              建立真实实时会话，验证语音输入输出、转写、摄像头视频输入与双向音频能力。
             </p>
           </div>
           <div className={`mc-verdict ${verdict.tone}`}>
@@ -838,16 +1190,31 @@ export default function ModelCheck() {
           </div>
         </div>
 
-        <section className="mc-config-panel" aria-label="Live 接口配置">
+        <section className="mc-config-panel" aria-label="实时接口配置">
           <div className="mc-config-heading">
             <div>
               <span className="mc-section-kicker">LIVE SESSION</span>
-              <h2>会话配置</h2>
+              <h2>模型与会话</h2>
             </div>
             <span className="mc-config-note">
               <ShieldCheck size={14} />
               API Key 不写入历史记录；媒体仅在当前会话中发送
             </span>
+          </div>
+
+          <div className="mc-preset-switch" role="group" aria-label="模型预设">
+            {MODEL_PRESETS.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                className={presetId === item.id ? "active" : ""}
+                onClick={() => selectPreset(item.id)}
+                disabled={running}
+              >
+                <small>{item.vendor}</small>
+                <strong>{item.label}</strong>
+              </button>
+            ))}
           </div>
 
           <div className="mc-config-grid">
@@ -857,7 +1224,7 @@ export default function ModelCheck() {
                 type="url"
                 value={endpoint}
                 onChange={(event) => setEndpoint(event.target.value)}
-                placeholder={DEFAULT_WEBRTC_ENDPOINT}
+                placeholder={preset.endpointPlaceholder}
                 spellCheck="false"
                 disabled={running}
               />
@@ -868,18 +1235,18 @@ export default function ModelCheck() {
                 type="text"
                 value={model}
                 onChange={(event) => setModel(event.target.value)}
-                placeholder={DEFAULT_MODEL}
+                placeholder={preset.model}
                 spellCheck="false"
                 disabled={running}
               />
             </label>
             <label className="mc-field">
-              <span>输出音色</span>
+              <span>{preset.voiceLabel}</span>
               <input
                 type="text"
                 value={voice}
                 onChange={(event) => setVoice(event.target.value)}
-                placeholder={DEFAULT_VOICE}
+                placeholder={preset.voice}
                 spellCheck="false"
                 disabled={running}
               />
@@ -891,7 +1258,7 @@ export default function ModelCheck() {
                   type={showKey ? "text" : "password"}
                   value={apiKey}
                   onChange={(event) => setApiKey(event.target.value)}
-                  placeholder="由接口或代理决定"
+                  placeholder={isQwen ? "DashScope API Key 或代理鉴权" : "由接口或代理决定"}
                   autoComplete="off"
                   spellCheck="false"
                   disabled={running}
@@ -909,26 +1276,40 @@ export default function ModelCheck() {
           </div>
 
           <div className="mc-config-row">
-            <div className="mc-field">
-              <span>接话时机 speech_eagerness</span>
-              <div className="mc-eagerness" role="group" aria-label="接话时机">
-                {EAGERNESS_OPTIONS.map((option) => (
-                  <button
-                    type="button"
-                    key={option.id}
-                    className={speechEagerness === option.id ? "active" : ""}
-                    onClick={() => setSpeechEagerness(option.id)}
-                    disabled={running}
-                  >
-                    {option.label}
-                  </button>
-                ))}
+            {preset.supportsEagerness ? (
+              <div className="mc-field">
+                <span>接话时机 speech_eagerness</span>
+                <div className="mc-eagerness" role="group" aria-label="接话时机">
+                  {EAGERNESS_OPTIONS.map((option) => (
+                    <button
+                      type="button"
+                      key={option.id}
+                      className={speechEagerness === option.id ? "active" : ""}
+                      onClick={() => setSpeechEagerness(option.id)}
+                      disabled={running}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="mc-field">
+                <span>轮次检测</span>
+                <div className="mc-static-setting">
+                  <strong>server_vad</strong>
+                  <small>服务端自动判断说话结束并触发响应</small>
+                </div>
+              </div>
+            )}
             <label className="mc-toggle-row">
               <span>
                 <strong>发送摄像头视频</strong>
-                <small>使用 H.264 WebRTC 视频轨道，浏览器会请求摄像头和麦克风权限</small>
+                <small>
+                  {isQwen
+                    ? "Qwen 使用 WebRTC 视频轨道，建议 640×480、2 fps"
+                    : `使用 ${preset.videoCodec} WebRTC 视频轨道，浏览器会请求摄像头和麦克风权限`}
+                </small>
               </span>
               <input
                 type="checkbox"
@@ -942,9 +1323,9 @@ export default function ModelCheck() {
 
           <div className="mc-config-footer">
             <p>
-              浏览器向接口发送 SDP offer，接口需创建 GPT-Live-1.2
-              会话并返回 SDP answer。官方 OpenAI 接口需要 Authorization
-              请求头；跨域受限时应使用你的同源代理。
+              {isQwen
+                ? "浏览器把原始 SDP offer 发往 Qwen 接口或同源代理；需要 Workspace 专属域名和 DashScope API Key。跨域受限时请通过同源代理转发。"
+                : "浏览器向接口发送 JSON SDP offer，接口需创建 GPT-Live 会话并返回 SDP answer。官方接口需要 Authorization 请求头；跨域受限时应使用同源代理。"}
             </p>
             <div className="mc-config-actions">
               {running ? (
@@ -1015,7 +1396,7 @@ export default function ModelCheck() {
             </div>
             <div>
               <Clock3 size={15} />
-              <span><small>对话时长</small><strong>{formatUsage(usage)}</strong></span>
+              <span><small>用量</small><strong>{formatUsage(usage)}</strong></span>
             </div>
             <div>
               <Radio size={15} />
@@ -1047,7 +1428,7 @@ export default function ModelCheck() {
                 <div className="mc-video-empty">
                   {includeVideo ? <Camera size={25} /> : <CameraOff size={25} />}
                   <strong>{includeVideo ? "等待摄像头" : "视频检测已关闭"}</strong>
-                  <span>本地画面仅通过当前 Live 会话发送</span>
+                  <span>本地画面仅通过当前实时会话发送</span>
                 </div>
               )}
               <div className="mc-media-controls">
@@ -1116,7 +1497,9 @@ export default function ModelCheck() {
                     <div className="mc-test-main">
                       <div className="mc-test-topline">
                         <div>
-                          <span className="mc-test-category">LIVE</span>
+                          <span className="mc-test-category">
+                            {preset.vendor}
+                          </span>
                           <h3>{definition.title}</h3>
                         </div>
                         <span className={`mc-status-badge ${check.status}`}>
@@ -1147,11 +1530,11 @@ export default function ModelCheck() {
           </section>
         </div>
 
-        <section className="mc-events-panel" aria-label="Live 事件流">
+        <section className="mc-events-panel" aria-label="实时事件流">
           <div className="mc-panel-heading">
             <div>
               <span className="mc-section-kicker">EVENT STREAM</span>
-              <h2>Live 事件</h2>
+              <h2>实时事件</h2>
             </div>
             <span>{events.length} 条</span>
           </div>
@@ -1176,7 +1559,7 @@ export default function ModelCheck() {
                 <Radio size={22} />
                 <strong>暂无事件</strong>
                 <span>
-                  启动会话后，这里会显示 session.started、转写、用量和错误事件。
+                  启动会话后，这里会显示握手、转写、音频和错误事件。
                 </span>
               </div>
             )}
@@ -1186,11 +1569,19 @@ export default function ModelCheck() {
         <section className="mc-info-strip">
           <div>
             <Video size={15} />
-            <span>视频输入通过 WebRTC H.264 轨道发送，模型输出为实时语音。</span>
+            <span>
+              {isQwen
+                ? "Qwen 通过 WebRTC 音频与视频轨道传输媒体，事件走 oai-events 数据通道。"
+                : "视频输入通过 WebRTC 视频轨道发送，模型输出为实时语音。"}
+            </span>
           </div>
           <div>
             <Gauge size={15} />
-            <span>GPT-Live 使用 /live/sessions 与事件流，不使用 chat/completions。</span>
+            <span>
+              {isQwen
+                ? "Qwen 会话先接收 session.created，再发送 session.update，收到 session.updated 后才挂载媒体轨道。"
+                : "GPT-Live 使用 /live/sessions 与 session.started 事件，不使用 chat/completions。"}
+            </span>
           </div>
         </section>
       </main>
