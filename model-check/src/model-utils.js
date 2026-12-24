@@ -33,8 +33,8 @@ export const MODEL_PRESETS = [
     label: "Qwen3.8-Omni-Flash-Realtime",
     model: QWEN_REALTIME_MODEL,
     protocol: "qwen-omni",
-    endpoint: "",
-    endpointPlaceholder: QWEN_WEBRTC_ENDPOINT_TEMPLATE,
+    endpoint: QWEN_WEBRTC_ENDPOINT_TEMPLATE,
+    endpointPlaceholder: "Workspace ID 或完整 WebRTC 接口地址",
     voice: "Tina",
     voiceLabel: "输出音色",
     supportsEagerness: false,
@@ -135,8 +135,11 @@ export function normalizeSessionEndpoint(value, protocol = "gpt-live") {
     if (raw.startsWith("/") && !raw.startsWith("//")) {
       return raw;
     }
+    if (/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(raw)) {
+      return `https://${raw}.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/realtime?model=${QWEN_REALTIME_MODEL}`;
+    }
     if (raw.includes("<WorkspaceId>") || raw.includes("{WorkspaceId}")) {
-      throw new Error("请把接口地址中的 WorkspaceId 替换为真实值。");
+      throw new Error("请只填写 Workspace ID，或替换完整地址中的 WorkspaceId。");
     }
     let url;
     try {

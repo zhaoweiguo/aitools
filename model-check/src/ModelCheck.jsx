@@ -1219,9 +1219,13 @@ export default function ModelCheck() {
 
           <div className="mc-config-grid">
             <label className="mc-field mc-field-wide">
-              <span>会话接口地址</span>
+              <span>
+                {preset.protocol === "qwen-omni"
+                  ? "Workspace ID / 会话接口地址"
+                  : "会话接口地址"}
+              </span>
               <input
-                type="url"
+                type={preset.protocol === "qwen-omni" ? "text" : "url"}
                 value={endpoint}
                 onChange={(event) => setEndpoint(event.target.value)}
                 placeholder={preset.endpointPlaceholder}
@@ -1324,7 +1328,7 @@ export default function ModelCheck() {
           <div className="mc-config-footer">
             <p>
               {isQwen
-                ? "浏览器把原始 SDP offer 发往 Qwen 接口或同源代理；需要 Workspace 专属域名和 DashScope API Key。跨域受限时请通过同源代理转发。"
+                ? "默认已填入北京百炼 WebRTC 地址，替换 <WorkspaceId> 即可；也可直接填写 Workspace ID，或使用完整 URL / 同源 SDP 代理路径。请求需要 DashScope API Key。"
                 : "浏览器向接口发送 JSON SDP offer，接口需创建 GPT-Live 会话并返回 SDP answer。官方接口需要 Authorization 请求头；跨域受限时应使用同源代理。"}
             </p>
             <div className="mc-config-actions">

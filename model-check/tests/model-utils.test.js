@@ -41,6 +41,10 @@ test("registers both GPT-Live-1.2 and Qwen Omni Flash Realtime presets", () => {
     ["GPT-Live-1.2", "qwen3.8-omni-flash-realtime"],
   );
   assert.equal(getModelPreset("qwen3.8-omni-flash-realtime").vendor, "Alibaba Cloud");
+  assert.equal(
+    getModelPreset("qwen3.8-omni-flash-realtime").endpoint,
+    "https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/realtime?model=qwen3.8-omni-flash-realtime",
+  );
   assert.equal(getModelPreset("qwen3.8-omni-flash-realtime").turnDetection, "server_vad");
   assert.equal(getModelPreset("gpt-live-1.2").supportsEagerness, true);
 });
@@ -49,6 +53,14 @@ test("normalizes GPT and Qwen endpoint shapes", () => {
   assert.equal(
     normalizeSessionEndpoint("https://api.openai.com/v1", "gpt-live"),
     "https://api.openai.com/v1/live/sessions",
+  );
+  assert.equal(
+    normalizeSessionEndpoint("ws_123", "qwen-omni"),
+    `https://ws_123.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/realtime?model=${QWEN_REALTIME_MODEL}`,
+  );
+  assert.equal(
+    normalizeSessionEndpoint("ws-123", "qwen-omni"),
+    `https://ws-123.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/realtime?model=${QWEN_REALTIME_MODEL}`,
   );
   assert.equal(
     normalizeSessionEndpoint(
