@@ -39,7 +39,7 @@ export const MODEL_PRESETS = [
     voiceLabel: "输出音色",
     supportsEagerness: false,
     supportsVideo: true,
-    videoCodec: "VP8",
+    videoCodec: "",
     iceGatherTimeoutMs: 15000,
     turnDetection: "server_vad",
     description:

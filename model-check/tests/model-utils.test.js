@@ -46,6 +46,7 @@ test("registers both GPT-Live-1.2 and Qwen Omni Flash Realtime presets", () => {
     "https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/realtime?model=qwen3.8-omni-flash-realtime",
   );
   assert.equal(getModelPreset("qwen3.8-omni-flash-realtime").turnDetection, "server_vad");
+  assert.equal(getModelPreset("qwen3.8-omni-flash-realtime").videoCodec, "");
   assert.equal(getModelPreset("gpt-live-1.2").supportsEagerness, true);
 });
 

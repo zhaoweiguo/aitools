@@ -460,7 +460,7 @@ export default function ModelCheck() {
           if (active.videoSend) {
             patchCheck("video-input", {
               status: "pass",
-              detail: `${active.preset.videoCodec} 摄像头视频轨道已挂载`,
+              detail: "摄像头视频轨道已挂载",
             });
           }
           if (active.audioReceive) {
@@ -857,9 +857,6 @@ export default function ModelCheck() {
             direction: "sendrecv",
           });
           active.senders.set("audio", audioTransceiver.sender);
-        }
-        if (includeVideo) {
-          preferCodec(pc, "video", current.videoCodec);
         }
       } else {
         stream.getTracks().forEach((track) => pc.addTrack(track, stream));
@@ -1311,7 +1308,7 @@ export default function ModelCheck() {
                 <strong>发送摄像头视频</strong>
                 <small>
                   {isQwen
-                    ? "Qwen 使用 WebRTC 视频轨道，建议 640×480、2 fps"
+                    ? "Qwen 使用浏览器原生 WebRTC 视频轨道，建议 640×480、2 fps"
                     : `使用 ${preset.videoCodec} WebRTC 视频轨道，浏览器会请求摄像头和麦克风权限`}
                 </small>
               </span>
