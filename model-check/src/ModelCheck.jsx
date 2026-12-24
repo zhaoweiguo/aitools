@@ -46,6 +46,7 @@ import {
   LIVE_HISTORY_VERSION,
   makeEventId,
   MODEL_PRESETS,
+  normalizeApiKey,
   normalizeSessionEndpoint,
   normalizeStableChecks,
   parseLiveEvent,
@@ -766,8 +767,10 @@ export default function ModelCheck() {
     const current = getModelPreset(presetId);
     let url;
     let sessionUpdate;
+    let requestApiKey;
     try {
       url = normalizeSessionEndpoint(endpoint, current.protocol);
+      requestApiKey = normalizeApiKey(apiKey);
       sessionUpdate = buildSessionUpdate({
         protocol: current.protocol,
         model,
@@ -780,7 +783,7 @@ export default function ModelCheck() {
       setFormError(error instanceof Error ? error.message : "配置有误。");
       return null;
     }
-    return { current, url, sessionUpdate };
+    return { current, url, sessionUpdate, requestApiKey };
   }
 
   async function startSession() {
@@ -788,7 +791,7 @@ export default function ModelCheck() {
 
     const config = await updateSessionConfig();
     if (!config) return;
-    const { current, url, sessionUpdate } = config;
+    const { current, url, sessionUpdate, requestApiKey } = config;
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setFormError("当前浏览器不支持麦克风和摄像头访问。");
@@ -954,8 +957,8 @@ export default function ModelCheck() {
         method: "POST",
         headers: {
           ...request.headers,
-          ...(apiKey.trim()
-            ? { Authorization: `Bearer ${apiKey.trim()}` }
+          ...(requestApiKey
+            ? { Authorization: `Bearer ${requestApiKey}` }
             : {}),
         },
         body: request.body,

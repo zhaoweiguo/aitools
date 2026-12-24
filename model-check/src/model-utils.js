@@ -179,6 +179,17 @@ export function normalizeSessionEndpoint(value, protocol = "gpt-live") {
   return url.toString();
 }
 
+export function normalizeApiKey(value) {
+  const key = String(value || "").trim();
+  if (!key) return "";
+  if (/[^\x21-\x7E]/.test(key)) {
+    throw new Error(
+      "API Key 只能包含 ASCII 可见字符；请检查是否混入了中文、全角符号、换行或零宽字符。",
+    );
+  }
+  return key;
+}
+
 export function buildSessionUpdate({
   protocol = "gpt-live",
   model = DEFAULT_MODEL,

@@ -20,6 +20,7 @@ import {
   getModelPreset,
   isAllowedHistoryCheck,
   MODEL_PRESETS,
+  normalizeApiKey,
   normalizeSessionEndpoint,
   normalizeStableChecks,
   parseLiveEvent,
@@ -87,6 +88,16 @@ test("normalizes GPT and Qwen endpoint shapes", () => {
     () => normalizeSessionEndpoint("wss://example.com/live", "gpt-live"),
     /http/,
   );
+});
+
+test("validates API keys before placing them in Authorization headers", () => {
+  assert.equal(normalizeApiKey("  sk-abc_123-xyz  "), "sk-abc_123-xyz");
+  assert.equal(normalizeApiKey(" sk-abc\n"), "sk-abc");
+  assert.equal(normalizeApiKey(""), "");
+  assert.throws(() => normalizeApiKey("sk-密钥"), /ASCII/);
+  assert.throws(() => normalizeApiKey("sk-abc\nxyz"), /ASCII/);
+  assert.throws(() => normalizeApiKey("sk-abc\u200b"), /ASCII/);
+  assert.throws(() => normalizeApiKey("sk-abc def"), /ASCII/);
 });
 
 test("builds GPT-Live session configuration with speech_eagerness", () => {
